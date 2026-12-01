@@ -1134,7 +1134,7 @@ try {
     });
     assert.ok(ratio>=4.5,'Header action retains 4.5:1 contrast');
   }
-  const chapterLinks=['Why join','Roles','Events','Team','Connect','Skillbuilders'];
+  const chapterLinks=['Home','Events','Opportunities','Team','Connect','Skill Builders'];
   for(const [props,expected] of [
     [{},['Become a Member','Membership ID','Login']],
     [{signedIn:true},['My application']],
@@ -1150,7 +1150,7 @@ try {
       if(route.startsWith('/recruitment/admin')){assert.equal(await page.locator('.site-header,.site-header-space').count(),0);continue;}
       const primaryLinks = props.signedIn ? ['Membership ID', ...expected] : expected;
       assert.deepEqual(await page.locator('.main-nav a').allTextContents(),[...chapterLinks,...primaryLinks],'Chapter navigation plus preserved role tools on '+route);
-      for(const [label,href] of [['Why join','/#about'],['Roles','/#recruitment'],['Events','/#events'],['Team','/#members'],['Connect','/#contact'],['Skillbuilders','/skillbuilder'],['Membership ID','/recruitment/membership']]) assert.equal(await page.locator('.main-nav').getByRole('link',{name:label,exact:true}).getAttribute('href'),href);
+      for(const [label,href] of [['Home','/'],['Events','/#events'],['Opportunities','/recruitment/opportunities'],['Team','/#members'],['Connect','/#contact'],['Skill Builders','/skillbuilder'],['Membership ID','/recruitment/membership']]) assert.equal(await page.locator('.main-nav').getByRole('link',{name:label,exact:true}).getAttribute('href'),href);
         if (!props.signedIn) assert.equal(await page.locator('.main-nav').getByRole('link',{name:'Login',exact:true}).getAttribute('href'),'/recruitment/application');
         await assertApplyContrast();
         if(props.signedIn) { await page.locator('.account-trigger').click(); assert.equal(await page.locator('.account-trigger').getAttribute('aria-expanded'),'true'); }

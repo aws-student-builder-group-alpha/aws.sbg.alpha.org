@@ -8,7 +8,7 @@ import { useFormStatus } from "react-dom";
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { motionPresets, useEntrance, useGSAP } from "./motion";
 import { signOut, startApplication } from "@/app/(recruitment)/recruitment/auth/actions";
-import { MAIN_SECTION_LINKS, MEMBERSHIP_LINK, PRIMARY_NAV_LINKS } from "@/lib/navigation";
+import { MEMBERSHIP_LINK, PRIMARY_NAV_LINKS } from "@/lib/navigation";
 import { RECRUITMENT_URL } from "@/lib/recruitment";
 import { alphaSiteOrigin, chapterLinks, recruitmentPath } from "@/recruitment/lib/site-paths";
 import type { ApplicationStatus } from "@/recruitment/lib/applications";
@@ -292,7 +292,7 @@ function HeaderContent({ path, frame, signedIn = false, staff, pendingSession = 
           onClick={event => { if ((event.target as HTMLElement).closest("a")) { if (menuOpen) closeMenu(); setAccountOpen(false); } }}
           onKeyDown={event => { if (menuOpen && event.key === "Tab") { const controls = Array.from(navRef.current?.querySelectorAll<HTMLElement>("a,button:not(:disabled)") || []).filter(node => node.getClientRects().length); const first = controls[0], last = controls.at(-1); if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } } }}>
           <button ref={closeButton} type="button" className="nav-close icon-button" aria-label="Close menu" onClick={closeMenu}><Icon name="close" size={28} /></button>
-          <div className="nav-chapter-links">{(menuOpen ? PRIMARY_NAV_LINKS : MAIN_SECTION_LINKS).map(link => <a key={link.href} href={alphaSiteOrigin + link.href} aria-current={path === link.href ? "page" : undefined}>{link.label}</a>)}</div>
+          <div className="nav-chapter-links">{PRIMARY_NAV_LINKS.map(link => <a key={link.href} href={alphaSiteOrigin + link.href} aria-current={path === link.href ? "page" : undefined}>{link.label}</a>)}</div>
           <div className="nav-primary-actions">
             {!menuOpen && showMembershipCta && showGuestActions && <Link className="nav-apply" href={opportunities}>Become a Member</Link>}
             <Link href={MEMBERSHIP_LINK.href} aria-current={isMembershipPage ? "page" : undefined}>Membership ID</Link>

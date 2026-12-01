@@ -73,7 +73,10 @@ export default function PageLoader({ replayOnDocument = false }: { replayOnDocum
           <div className="alpha-page-loader-curl" />
           <PixelWolf className="alpha-page-loader-wolf" dimensional pose="wave" tilt={-8} />
         </div>
-        <div className="alpha-page-loader-track" />
+        <div className="alpha-page-loader-caption">
+          <p className="alpha-page-loader-label">AWS Student Builder Group - Alpha</p>
+          <div className="alpha-page-loader-track" />
+        </div>
       </div>
     </div>
   )

@@ -283,7 +283,7 @@ Every route shares the same horizontal masthead alignment: 16px side gutters bel
 
 ### Shared navbar
 
-When the header uses its mobile layout, show the linked Alpha logo and hamburger on the row. Show the full wordmark in the desktop layout. In the mobile menu, order the chapter links Home, Events, Opportunities, Team, Connect, and Skill Builders. Opportunities provides the single link to the role directory. Keep Membership ID and the existing sign-in and role-specific account actions available where applicable.
+List Home, Events, Opportunities, Team, Connect, and Skill Builders in that order in the site and Recruitment headers on desktop and mobile. When the header uses its mobile layout, show the linked Alpha logo and hamburger on the row. Show the full wordmark in the desktop layout. Opportunities provides the single mobile link to the role directory. Keep Membership ID and the existing sign-in and role-specific account actions available where applicable.
 
 Show a full-width lavender **Continue your Application** strip above the navigation links for applicants with a saved draft or submission. Append the applicant’s Recruitment profile name when available. Truncate long labels on narrow screens and keep the arrow visible. On the main homepage, place the strip directly below the orange **We’re recruiting!** strip. Open the saved draft or submitted application through the existing resume link. Hide the strip within the draft editor and application portal. Measure the full Recruitment header so the strip has room above the content.
 
@@ -541,6 +541,8 @@ Membership uses content height for both its page and process wrapper, with 32px 
 ## Recruitment document intro - 14 November 2026
 
 The shared document intro uses the landing page's pixel wolf and one centered Loading label on a lavender and plum sticker. A curled paper edge travels across the sticker as it unrolls. The wolf crosses from the upper right, hops down onto the lavender panel and waves. A segmented loading highlight sweeps below the sticker, then a curved wipe lifts the dark backdrop. Home and Recruitment replay the intro on full document loads. On Home, the eyebrow and Day One title rise into view after the wipe, followed by the two photo cards. Internal client navigation, restored browser-history pages, reduced motion and disabled JavaScript skip the intro. The decorative sequence leaves focus and scrolling available.
+
+On Home, the wolf pushes off from its position on the sticker as the wipe starts, arcs into the hero orbit, and settles with a small bounce. The jump starts before hydration and reuses the sticker artwork. The loader still releases at 1.85 seconds. Reduced motion opens directly on the hero, and scrolling or focusing a control brings the jump to an immediate end.
 
 ## Centered Apply step cards - 15 November 2026
 

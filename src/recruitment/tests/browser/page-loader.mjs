@@ -100,7 +100,10 @@ try {
     await page.setViewportSize({ width, height });
     await page.goto(origin, { waitUntil: "domcontentloaded" });
     await intro.locator(".alpha-page-loader-wolf").waitFor({ state: "visible" });
-    assert.equal((await intro.textContent()).trim(), "Loading");
+    assert.equal(await intro.locator(".alpha-page-loader-title").textContent(), "Loading");
+    const label = intro.locator(".alpha-page-loader-label");
+    assert.equal(await label.textContent(), "AWS Student Builder Group - Alpha");
+    assert.ok(await label.isVisible());
     assert.equal(await intro.getAttribute("aria-hidden"), "true");
     assert.equal(await intro.locator("svg").count(), 1);
 
