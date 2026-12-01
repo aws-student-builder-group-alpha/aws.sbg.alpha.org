@@ -83,6 +83,8 @@
   rotate:-18deg;
 }
 .membership-welcome-copy{padding:40px;background:#fff;color:#232f3e;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}
+.membership-welcome-copy .membership-account{width:100%;margin:0 0 24px;padding:8px 14px;border:1px solid #e3dbed;border-radius:10px;background:#f5f1f9;color:#3e344e}
+.alpha-app .membership-showcase .membership-welcome-copy .membership-account .text-button{color:#704599}
 .alpha-app .membership-welcome-copy h2{font-size:1.5rem;line-height:1.25;letter-spacing:-.03em;color:#232f3e;margin:0 0 12px}
 .membership-editor>.membership-kicker{color:#965500}
 .membership-welcome-copy>p{font-size:1rem;line-height:1.6;color:#536073;margin:0 0 24px;max-width:38ch}

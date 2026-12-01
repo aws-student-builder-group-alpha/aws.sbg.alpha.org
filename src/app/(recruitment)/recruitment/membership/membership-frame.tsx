@@ -16,13 +16,14 @@ export function MembershipFrame({ children, account }: { children: ReactNode; ac
     {children}
   </main>;
 }
-export function MembershipWelcome({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+export function MembershipWelcome({ title, description, account, children }: { title: string; description: string; account?: ReactNode; children: ReactNode }) {
   return <section className="membership-welcome">
     <div className="membership-alphy" aria-hidden="true">
       <span className="membership-orbit" />
       <PixelWolf dimensional pose="wave" tilt={-8} />
     </div>
     <div className="membership-welcome-copy">
+      {account && <div className="membership-account">{account}</div>}
       <h2>{title}</h2>
       <p>{description}</p>
       {children}
