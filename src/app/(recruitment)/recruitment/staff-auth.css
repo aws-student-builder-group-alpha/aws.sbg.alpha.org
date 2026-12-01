@@ -35,7 +35,7 @@
 .alpha-app .recruitment-process[data-workspace-frame="staff"] .staff-auth-support{margin:20px 0 0;text-align:center;font-size:.875rem;line-height:1.7;color:#536073}
 .alpha-app .recruitment-process[data-workspace-frame="staff"] .staff-auth-support a{display:inline-block;min-height:44px;padding-block:10px;text-decoration:underline;text-underline-offset:3px}
 .alpha-app .recruitment-process[data-workspace-frame="staff"] .mfa-enrollment{justify-items:center;margin-block:24px}
-.alpha-app .recruitment-process[data-workspace-frame="staff"] .mfa-enrollment img{background:#fff;border:12px solid #fff;outline:1px solid #c6ced7;border-radius:8px;box-shadow:none}
+.alpha-app .recruitment-process[data-workspace-frame="staff"] .mfa-enrollment img{background:#fff;padding:0;border:4px solid #fff;outline:1px solid #c6ced7;border-radius:8px;box-shadow:none}
 .alpha-app .recruitment-process[data-workspace-frame="staff"] .mfa-secret{background:#f3f5f8;color:#232f3e;border:1px solid #78869a;border-radius:12px;box-shadow:none;white-space:normal}
 .alpha-app .recruitment-process[data-workspace-frame="staff"] .notice{margin-block:20px;text-align:left}
 .alpha-app .recruitment-process[data-workspace-frame="staff"] .notice :is(p,button){font-size:.875rem;line-height:1.6}
