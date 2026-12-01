@@ -11,8 +11,9 @@ import { signIn } from "@/app/(recruitment)/recruitment/auth/actions";
 import { useOpportunityAvailability } from "@/app/(recruitment)/recruitment/components/use-opportunity-availability";
 import { availabilityLabel, sortByVacancies, type Availability } from "@/recruitment/lib/opportunity-availability";
 import { AccessGuard } from "@/app/(recruitment)/recruitment/components/access-guard";
+import { acceptanceMessage, membershipAction, membershipPath } from "@/recruitment/lib/acceptance";
 
-type Entry = { kind: "applicant"; applicant: Applicant; hasDraft: boolean; submitted: boolean } | { kind: "anonymous" | "unconfigured" | "unavailable" | "staff" | "member" };
+type Entry = { kind: "applicant"; applicant: Applicant; hasDraft: boolean; submitted: boolean; accepted: boolean } | { kind: "anonymous" | "unconfigured" | "unavailable" | "staff" | "member" };
 const rolePaletteSize = 6;
 
 function VacancyCount({ availability, id }: { availability: Availability | null | undefined; id: string }) {
@@ -44,11 +45,12 @@ export function OpportunityDirectory({ entry }: { entry: Entry }) {
     : opportunities.filter(role => role.track === selected.track).indexOf(selected)) % rolePaletteSize;
   const canOpenApplication = entry.kind === "anonymous" || entry.kind === "applicant";
   const canContinueApplication = entry.kind === "applicant" && (entry.hasDraft || entry.submitted);
+  const accepted = entry.kind === "applicant" && entry.accepted;
   const close = () => change("opportunity", "");
   return <main id="main-content" className="roles-page roles-directory">
     {canOpenApplication && (
-      <Link className="roles-continue-banner" href="/recruitment/application?resume=1">
-        <span>{canContinueApplication ? "Continue Application" : "Available Applications"}</span>
+      <Link className="roles-continue-banner" href={accepted ? membershipPath : "/recruitment/application?resume=1"}>
+        <span>{accepted ? `${acceptanceMessage} ${membershipAction}` : canContinueApplication ? "Continue Application" : "Available Applications"}</span>
         <span className="roles-continue-mascot" aria-hidden="true"><PixelWolf className="roles-continue-mascot-art" look="roles" dimensional pose="wave" /></span>
       </Link>
     )}

@@ -12,6 +12,7 @@ const require=createRequire(import.meta.url),project=fileURLToPath(new URL("../.
 const {loadBindings,transform}=require("next/dist/build/swc");await loadBindings();
 const modules=new Map();
 for(const [name,relative] of [
+  ["@/recruitment/lib/acceptance","lib/acceptance.ts"],
   ["./application-sidebar","../app/(recruitment)/recruitment/application/application-sidebar.tsx"],
   ["portal","../app/(recruitment)/recruitment/application/application-portal.tsx"],["./application-export-control","../app/(recruitment)/recruitment/components/application-export-control.tsx"],["@/recruitment/lib/application-export-client","lib/application-export-client.ts"],["./application-export.ts","lib/application-export.ts"],["./application-queue-controls","../app/(recruitment)/recruitment/components/application-queue-controls.tsx"],["./application-queue.ts","lib/application-queue.ts"],["workspace","../app/(recruitment)/recruitment/components/evaluation-workspace.tsx"],["./application-content","../app/(recruitment)/recruitment/components/application-content.tsx"],["./access-guard","../app/(recruitment)/recruitment/components/access-guard.tsx"],["./admin-navigation","../app/(recruitment)/recruitment/components/admin-navigation.tsx"],["./ui","../app/(recruitment)/recruitment/components/ui.tsx"],
   ["@/recruitment/lib/evaluation-client","lib/evaluation-client.ts"],["@/recruitment/lib/application-client","lib/application-client.ts"],["./evaluations.ts","lib/evaluations.ts"],["@/recruitment/lib/evaluation-workspace-state","lib/evaluation-workspace-state.ts"],

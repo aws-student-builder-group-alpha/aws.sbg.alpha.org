@@ -25,6 +25,7 @@ for (const [name, relative] of [
   ["@/app/(main)/(landing)/hero/pixel-wolf", "../app/(main)/(landing)/hero/pixel-wolf.tsx"],
   ["./application-sidebar","../app/(recruitment)/recruitment/application/application-sidebar.tsx"],
   ["home","../app/(recruitment)/recruitment/opportunities/opportunity-directory.tsx"],
+  ["@/recruitment/lib/acceptance","lib/acceptance.ts"],
   ["@/app/(main)/(landing)/hero/pixel-wolf","../app/(main)/(landing)/hero/pixel-wolf.tsx"],
   ["@/recruitment/lib/intake","lib/intake.ts"],["./staff.ts","lib/staff.ts"],["./application-queue.ts","lib/application-queue.ts"],["./evaluations.ts","lib/evaluations.ts"],["editor","../app/(recruitment)/recruitment/apply/draft-editor.tsx"],["@/app/(recruitment)/recruitment/apply/start-draft","../app/(recruitment)/recruitment/apply/start-draft.tsx"],["./start-draft","../app/(recruitment)/recruitment/apply/start-draft.tsx"],["./apply-entry","../app/(recruitment)/recruitment/apply/apply-entry.tsx"],["entry","../app/(recruitment)/recruitment/components/applicant-access.tsx"],["portal","../app/(recruitment)/recruitment/application/application-portal.tsx"],
   ["@/app/(recruitment)/recruitment/components/application-content","../app/(recruitment)/recruitment/components/application-content.tsx"],["@/app/(recruitment)/recruitment/components/access-guard","../app/(recruitment)/recruitment/components/access-guard.tsx"],
