@@ -425,6 +425,11 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
                       {app.profile.year === "other" && <Field id="yearExplanation" label="Academic standing" error={errors.yearExplanation}>
                         <input {...inputProps("yearExplanation")} maxLength={160} value={app.profile.yearExplanation} onChange={(event) => profile("yearExplanation", event.target.value)} />
                       </Field>}
+                      {(app.profile.year === "4" || app.track === "CORE_TEAM" && app.profile.year && (!["1", "2"].includes(app.profile.year) || app.profile.programLevel && app.profile.programLevel !== "undergraduate")) && (
+                        <Callout tone="warning" title="Core Team eligibility" role="status" actions={app.track === "CORE_TEAM" ? <button className="text-button" type="button" onClick={() => { setPath("COMMITTEE"); }}>Switch to Committee and keep my details<Icon name="arrow" size={15} /></button> : undefined}>
+                          <p>Core Team is for current first- and second-year undergraduates. Committee welcomes all enrolled university year levels.</p>
+                        </Callout>
+                      )}
                     </div>
                   </div>
                   <section className="process-optional">
@@ -438,11 +443,6 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
                       </Field>
                     </div>
                   </section>
-                  {app.track === "CORE_TEAM" && app.profile.year && (!["1", "2"].includes(app.profile.year) || app.profile.programLevel && app.profile.programLevel !== "undergraduate") && (
-                    <Callout tone="warning" title="Core Team eligibility" role="status" actions={<button className="text-button" type="button" onClick={() => { setPath("COMMITTEE"); }}>Switch to Committee and keep my details<Icon name="arrow" size={15} /></button>}>
-                      <p>Core Team is for current first- and second-year undergraduates. Committee welcomes all enrolled university year levels.</p>
-                    </Callout>
-                  )}
                   <div>
                     <label className="checkbox-row">
                       <input id="enrolled" aria-required="true" data-validation-field="enrolled" aria-invalid={!!errors.enrolled} type="checkbox" checked={app.profile.enrolled} onChange={(event) => profile("enrolled", event.target.checked)} aria-describedby={errors.enrolled ? "enrolled-error" : undefined} />
