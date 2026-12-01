@@ -72,6 +72,26 @@ test("last-place acceptance, capacity release on amendment and withdrawal, and n
   await change(await request(accepted.app.id,"Accepted","amend","Fill released place"));
   rt.as(accepted.owner);await rpc("withdraw_applicant_application",{p_expected_version:5,p_mutation_id:crypto.randomUUID()});rt.as(rt.admin);
 });
+test("publishing acceptance issues one private ID and preserves explicit revocation", async () => {
+  const { app, owner } = await ready();
+  const card = async () => (await rt.db.query("select id,application_id,position,status from public.alpha_members where owner_id=$1", [owner.id])).rows[0];
+  assert.equal(await card(), undefined);
+  const publish = await request(app.id, "Accepted");
+  const result = await change(publish);
+  const issued = await card();
+  assert.match(issued.id, /^ALPHA-\d{4}-[A-F0-9]{12}$/);
+  assert.equal(issued.application_id, app.id);
+  assert.equal(issued.status, "active");
+  assert.deepEqual(await change(publish), result);
+  assert.deepEqual(await card(), issued);
+  await change(await request(app.id, "Waitlisted", "amend", "Correct published outcome"));
+  assert.equal((await card()).status, "revoked");
+  await change(await request(app.id, "Accepted", "amend", "Publish corrected acceptance"));
+  assert.deepEqual(await card(), { ...issued, status: "revoked" });
+  rt.as(owner);
+  const withdrawn = await rpc("withdraw_applicant_application", { p_expected_version: 5, p_mutation_id: crypto.randomUUID() });
+  assert.equal(withdrawn.status, "Withdrawn");
+});
 test("amendments require bounded nonblank reasons, preserve audit basis, and old receipts cannot alter later outcomes", async () => {
   const {app}=await ready();const publish=await request(app.id,"Waitlisted");const receipt=await change(publish);
   for(const reason of ["","\u00a0\u2003","x".repeat(501)])await assert.rejects(change(await request(app.id,"Not Selected","amend",reason)),e=>e.code==="22023");

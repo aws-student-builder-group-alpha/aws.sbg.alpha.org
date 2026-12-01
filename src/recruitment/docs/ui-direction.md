@@ -565,3 +565,5 @@ At desktop widths from 1024px and heights from 48em (768px at the default text s
 ## Homepage login and published acceptance
 
 Show Login in the homepage header on desktop and phones. It opens the Recruitment Google sign-in through My application, independently of Skill Builders. Once any of an applicant's roles has a published Accepted decision, the continuation banners congratulate the applicant and link to Membership ID. The accepted receipt shows the same message and link. Other applications and drafts remain available from My application.
+
+For an issued ID, use the recovered single white Membership ID panel. Place the signed-in account and private lookup above the card preview and editor. Keep download below the card, and show position, joining date, and portrait consent in the edit column. Stack the two columns on narrow screens.

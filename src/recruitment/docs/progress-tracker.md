@@ -1,3 +1,9 @@
+## Membership card after publication - 2 December 2026
+
+Recovered the original white Membership ID workspace with account-only lookup, the branded preview, the download button and the portrait editor. Added a migration to issue missing IDs when an Accepted decision is published and to backfill current published acceptances without changing existing cards. The isolated decision database suite verified issuance, exact replay, and preservation of revoked cards. Hosted migration and real-account checks remain outstanding.
+
+Reviewed all six context documents. Updated overview, architecture, UI direction and this tracker. The existing code standards and workflow still apply.
+
 ## Homepage hiring login and accepted applicant guidance - 2 December 2026
 
 The homepage header shows Recruitment Login on desktop and mobile. The applicant receipt and continuation banners link to Membership ID after an Accepted decision is published, including when a separate role is still in progress. Reviewed all six context documents and updated UI direction and this tracker. The Opportunities regression tests and focused navigation lint passed. Existing authentication and authorization boundaries are unchanged.

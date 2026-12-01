@@ -43,27 +43,62 @@ export function MemberWorkspace({accountId,accountEmail,practice=false}:{account
  }catch(error){setMessage(error instanceof Error?error.message:'The update could not be confirmed.')}finally{setBusy(false)}}
  function download(){if(!canvas.current||!member||!photo||!cardReady)return;canvas.current.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=member.id+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'image/png')}
  const account=<>{accountEmail&&<span>{accountEmail}</span>}<form action={signIn}><input type="hidden" name="destination" value="membership"/><button type="submit" className="text-button">Switch account</button></form></>;
- return <MembershipFrame account={!loading&&member?account:undefined}>
-  {practice&&<p className="membership-practice">Sample preview · Not an issued ID</p>}
-  {loading?<MembershipWelcome title="Finding your membership" description="Your Alpha identity, all in one place." account={account}><MembershipLoading /></MembershipWelcome>:!member?<MembershipWelcome title={invitations.length?"You’re invited":failed?"Unable to check membership":"No ID linked yet"} description={invitations.length?"Your next chapter starts here.":failed?"We couldn’t verify your membership. Try again shortly.":"Complete your application and the recruitment process. Your Membership ID will appear here once your application is approved."} account={account}>
-    {invitations.map(invitation=><article className="membership-invitation" key={invitation.id}><h3>{invitation.full_name}</h3><p>{invitation.position} · Joined {invitation.joined_on}</p><button type="button" className="button button-orange" disabled={busy} onClick={()=>void accept(invitation)}>Accept membership</button></article>)}
+ if (loading || !member) {
+  return <MembershipFrame>
+   {loading ? <MembershipWelcome title="Finding your membership" description="Checking for a Membership ID linked to this account." account={account}><MembershipLoading /></MembershipWelcome> : <MembershipWelcome
+    title={invitations.length ? "You’re invited" : failed ? "Unable to check membership" : "No ID linked yet"}
+    description={invitations.length ? "Accept your invitation to get your Alpha Membership ID." : failed ? "We couldn’t verify your membership. Try again shortly." : "Check your application status or switch to the Google account linked to your Alpha membership."}
+    account={account}
+   >
+    {invitations.map(invitation => <article className="membership-invitation" key={invitation.id}><h3>{invitation.full_name}</h3><p>{invitation.position} · Joined {invitation.joined_on}</p><button type="button" className="button button-orange" disabled={busy} onClick={() => void accept(invitation)}>Accept membership</button></article>)}
     <div className="membership-welcome-actions">
-     {!failed&&!invitations.length&&<Link className="button button-orange" href="/recruitment/application?resume=1">Continue application</Link>}
-     <button type="button" className="button button-secondary" disabled={busy} onClick={()=>setRetry(value=>value+1)}>Check again</button>
+     {!failed && !invitations.length && <Link className="button button-orange" href="/recruitment/application">View my applications</Link>}
+     <button type="button" className="button button-secondary" disabled={busy} onClick={() => setRetry(value => value + 1)}>Check again</button>
     </div>
     <details className="membership-help"><summary>Invited with another email?</summary><p>Switch to the Google account Alpha invited. Existing members don’t need a recruitment application.</p></details>
-   </MembershipWelcome>:<>
+   </MembershipWelcome>}
+   {message && !loading && <p className="membership-message" role="status">{message}</p>}
+  </MembershipFrame>;
+ }
+ return <main id="main-content" className="container portal membership-workspace membership-showcase">
+  <div className="membership-surface">
+   <header className="membership-issued-heading">
+    <div><p className="eyebrow">YOUR PLACE AT ALPHA</p><h1>Membership ID</h1></div>
+    <Link href="/" className="text-button">Alpha home</Link>
+   </header>
+   <p>Add your portrait and download your Alpha Membership ID.</p>
+   {!practice && <div className="membership-account">{account}</div>}
+   {practice && <p className="membership-practice">Sample preview · Not an issued ID</p>}
+   {!practice && <form className="membership-search" onSubmit={event => { event.preventDefault(); void lookup(); }}>
+    <label htmlFor="membership-search">Find your membership ID</label>
+    <div className="inline-actions"><input id="membership-search" value={search} onChange={event => setSearch(event.target.value)} maxLength={40} placeholder="ALPHA-2026-…" required /><button className="button button-secondary" type="submit" disabled={busy}>Find ID</button></div>
+    <p className="field-hint">You can only look up the ID linked to your signed-in account.</p>
+   </form>}
    <div className="membership-columns">
-    <section className="membership-card-stage" aria-label="Your membership card"><div className="membership-stage-heading"><span className="membership-status">{member.status === 'active' ? 'Active member' : 'Membership'}</span><span>YOUR ALPHA ID</span></div><div className="membership-card-preview"><canvas ref={canvas} aria-label={`Alpha membership card for ${member.full_name}. ${member.position}. Joined ${member.joined_on}. ID ${member.id}.`}/></div><div className="membership-download"><button type="button" className="button button-orange" disabled={!photo||!cardReady||busy} onClick={download}>Download ID <span aria-hidden="true">↓</span></button><p>{!photo?"Add a portrait to enable download.":!cardReady?"Preparing your card…":"PNG · Ready to take with you"}</p></div></section>
-    <section className="membership-editor"><p className="membership-kicker">MAKE IT YOURS</p><h2>Card details</h2><details className="membership-edit-details" open={!member.photo_path}><summary>{member.photo_path?"Edit card details":"Complete your card"}</summary><form onSubmit={event=>{event.preventDefault();void save(event.currentTarget)}}><fieldset className="application-fields" disabled={busy}>
-      <label htmlFor="member-name">Full name<input id="member-name" name="name" required maxLength={120} value={name} onChange={event=>setName(event.target.value)}/></label>
-      <label htmlFor="member-photo">Portrait<input id="member-photo" name="photo" type="file" accept="image/jpeg,image/png" required={!member.photo_path}/></label><p className="field-hint">JPG or PNG · Up to 2 MB · Cropped to fit</p>
-      <label className="checkbox-label"><input type="checkbox" required/>I agree to use this photo on my Alpha membership ID.</label><button type="submit" className="button button-orange">{busy?'Saving…':'Save details'}</button>
-     </fieldset></form></details><details className="membership-help"><summary>Need to change membership details?</summary><p>Ask a System Admin to correct your position or joining date.</p></details>
+    <section className="membership-card-stage" aria-label="Your membership card">
+     <div className="membership-card-preview"><canvas ref={canvas} aria-label={`Alpha membership card for ${member.full_name}. ${member.position}. Joined ${member.joined_on}. ID ${member.id}.`} /></div>
+     <div className="membership-download"><button type="button" className="button button-orange" disabled={!photo || !cardReady || busy} onClick={download}>Download membership ID</button>
+      {(!photo || !cardReady) && <p className="field-hint">{photo ? "Preparing your card…" : "Add a portrait to enable download."}</p>}
+     </div>
+    </section>
+    <section className="membership-editor">
+     <h2>{member.photo_path ? "Edit your card" : "Complete your card"}</h2>
+     <form onSubmit={event => { event.preventDefault(); void save(event.currentTarget); }}>
+      <fieldset className="application-fields" disabled={busy}>
+       <label htmlFor="member-name">Your full name<input id="member-name" name="name" required maxLength={120} value={name} onChange={event => setName(event.target.value)} /></label>
+       <p className="membership-position"><strong>{member.position}</strong><br />Joined <time dateTime={member.joined_on}>{member.joined_on}</time></p>
+       <p className="field-hint">Ask a System Admin to correct your position or joining date.</p>
+       <div>
+        <label htmlFor="member-photo">ID photo<input id="member-photo" name="photo" type="file" accept="image/jpeg,image/png" aria-describedby="member-photo-hint" required={!member.photo_path} /></label>
+        <p className="field-hint" id="member-photo-hint">JPG or PNG, up to 2 MB. The portrait will be cropped to fit your card.</p>
+       </div>
+       <label className="checkbox-label"><input type="checkbox" required />I agree to use this photo on my Alpha membership ID.</label>
+       <button type="submit" className="button button-orange">{busy ? "Saving…" : "Save card details"}</button>
+      </fieldset>
+     </form>
     </section>
    </div>
-   {!practice&&<details className="membership-tools"><summary>Find ID</summary><form className="membership-search" onSubmit={event=>{event.preventDefault();void lookup()}}><label htmlFor="membership-search">Membership ID</label><div className="inline-actions"><input id="membership-search" value={search} onChange={event=>setSearch(event.target.value)} maxLength={40} placeholder="ALPHA-2026-…" required/><button className="button button-secondary" type="submit" disabled={busy}>Find ID</button></div><p className="field-hint">Only IDs linked to your account can be found.</p></form></details>}
-  </>}
-  {message&&<p className="membership-message" role="status">{message}</p>}
- </MembershipFrame>;
+   {message && <p className="membership-message" role="status">{message}</p>}
+  </div>
+ </main>;
 }
