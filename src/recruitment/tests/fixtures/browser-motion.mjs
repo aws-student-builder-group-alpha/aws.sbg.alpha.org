@@ -25,7 +25,7 @@ export async function installRecruitmentUI(modules) {
     modules.set(`./${name}`, code);
     modules.set(`@/app/(recruitment)/recruitment/components/${name}`, code);
   }
-  for(const name of ['availability-calendar','opportunity-availability','community','community-client','http-request','format-date']){
+  for(const name of ['acceptance','availability-calendar','opportunity-availability','community','community-client','http-request','format-date']){
     const filename=fileURLToPath(new URL(`../../lib/${name}.ts`,import.meta.url));
     const {code}=await transform(await readFile(filename,'utf8'),{filename,jsc:{parser:{syntax:'typescript'}},module:{type:'commonjs'}});
     modules.set(`@/recruitment/lib/${name}`,code);modules.set(`./${name}.ts`,code);

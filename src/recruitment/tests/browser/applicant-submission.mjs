@@ -25,7 +25,6 @@ for (const [name, relative] of [
   ["@/app/(main)/(landing)/hero/pixel-wolf", "../app/(main)/(landing)/hero/pixel-wolf.tsx"],
   ["./application-sidebar","../app/(recruitment)/recruitment/application/application-sidebar.tsx"],
   ["home","../app/(recruitment)/recruitment/opportunities/opportunity-directory.tsx"],
-  ["@/recruitment/lib/acceptance","lib/acceptance.ts"],
   ["@/app/(main)/(landing)/hero/pixel-wolf","../app/(main)/(landing)/hero/pixel-wolf.tsx"],
   ["@/recruitment/lib/intake","lib/intake.ts"],["./staff.ts","lib/staff.ts"],["./application-queue.ts","lib/application-queue.ts"],["./evaluations.ts","lib/evaluations.ts"],["editor","../app/(recruitment)/recruitment/apply/draft-editor.tsx"],["@/app/(recruitment)/recruitment/apply/start-draft","../app/(recruitment)/recruitment/apply/start-draft.tsx"],["./start-draft","../app/(recruitment)/recruitment/apply/start-draft.tsx"],["./apply-entry","../app/(recruitment)/recruitment/apply/apply-entry.tsx"],["entry","../app/(recruitment)/recruitment/components/applicant-access.tsx"],["portal","../app/(recruitment)/recruitment/application/application-portal.tsx"],
   ["@/app/(recruitment)/recruitment/components/application-content","../app/(recruitment)/recruitment/components/application-content.tsx"],["@/app/(recruitment)/recruitment/components/access-guard","../app/(recruitment)/recruitment/components/access-guard.tsx"],
@@ -436,10 +435,14 @@ try {
   assert.equal(await page.locator('.apply-account strong').textContent(),runtime.identity.email);
   const preparationWidth=await page.locator('.apply-entry-card').evaluate(node=>node.getBoundingClientRect().width);
   assert.ok(preparationWidth>=700&&preparationWidth<=860,'Preparation shares the centered editor card width');
-  assert.equal(await page.getByText('1–30 November 2026',{exact:true}).isVisible(),false,'Dates remain in the collapsed details');
-  await page.getByText('Application details',{exact:true}).focus();await page.keyboard.press('Enter');
-  assert.equal(await page.getByText('1–30 November 2026',{exact:true}).isVisible(),true,'Native details opens by keyboard');
-  await page.keyboard.press('Enter');
+  const applicationDetails = page.locator('.apply-details');
+  const requirements = applicationDetails.getByText('Have your university, program, year level and enrollment details ready.', { exact: true });
+  assert.equal(await requirements.isVisible(), false, 'Preparation requirements stay collapsed before activation');
+  const applicationSummary = applicationDetails.locator('summary');
+  await applicationSummary.press('Enter');
+  await requirements.waitFor({ state: 'visible' });
+  await applicationSummary.press('Enter');
+  await requirements.waitFor({ state: 'hidden' });
   await page.evaluate(props=>window.mount('editor',props),{applicant:{...runtime.identity,email:'student.with.a.long.university.identity.for.responsive.testing@example.university.test'},initialDraft:null,intake:(await runtime.rpc('get_application_state')).intake});
   assert.equal(await page.locator('.apply-requested').count(),0,'No opportunity notice appears without a requested choice');
   await page.setViewportSize({width:320,height:812});await page.evaluate(()=>document.documentElement.style.fontSize='32px');
