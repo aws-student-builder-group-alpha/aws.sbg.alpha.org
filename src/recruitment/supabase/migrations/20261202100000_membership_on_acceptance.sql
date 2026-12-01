@@ -56,7 +56,10 @@ declare accepted record;
 begin
  for accepted in
   select distinct on (a.owner_id) d.application_id,d.actor_id,d.created_at
-  from public.applications a join public.decision_history d on d.application_id=a.id and d.outcome='Accepted'
+  from public.applications a cross join lateral (
+   select application_id,actor_id,created_at from public.decision_history
+   where application_id=a.id and outcome='Accepted' order by application_version desc limit 1
+  ) d
   where a.status='Accepted' and not exists(select 1 from public.alpha_members m where m.owner_id=a.owner_id)
   order by a.owner_id,d.created_at,a.id
  loop
