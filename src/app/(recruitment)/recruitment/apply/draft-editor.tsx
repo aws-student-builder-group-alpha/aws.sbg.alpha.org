@@ -425,13 +425,6 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
                       {app.profile.year === "other" && <Field id="yearExplanation" label="Academic standing" error={errors.yearExplanation}>
                         <input {...inputProps("yearExplanation")} maxLength={160} value={app.profile.yearExplanation} onChange={(event) => profile("yearExplanation", event.target.value)} />
                       </Field>}
-                      <div>
-                        <label className="checkbox-row">
-                          <input id="enrolled" aria-required="true" data-validation-field="enrolled" aria-invalid={!!errors.enrolled} type="checkbox" checked={app.profile.enrolled} onChange={(event) => profile("enrolled", event.target.checked)} aria-describedby={errors.enrolled ? "enrolled-error" : undefined} />
-                          <span>I certify that I am currently enrolled at a school, college, or university and will provide my current registration form or official enrollment certificate. <span className="required-mark" aria-hidden="true">*</span></span>
-                        </label>
-                        {errors.enrolled && <FieldError id="enrolled-error">{errors.enrolled}</FieldError>}
-                      </div>
                     </div>
                   </div>
                   <section className="process-optional">
@@ -450,6 +443,13 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
                       <p className="field-hint">Core Team is for current first- and second-year undergraduates. Committee welcomes all enrolled university year levels.</p><button className="text-button" type="button" onClick={() => { setPath("COMMITTEE"); }}>Switch to Committee and keep my details<Icon name="arrow" size={15} /></button>
                     </div>
                   )}
+                  <div>
+                    <label className="checkbox-row">
+                      <input id="enrolled" aria-required="true" data-validation-field="enrolled" aria-invalid={!!errors.enrolled} type="checkbox" checked={app.profile.enrolled} onChange={(event) => profile("enrolled", event.target.checked)} aria-describedby={errors.enrolled ? "enrolled-error" : undefined} />
+                      <span>I certify that I am currently enrolled at a school, college, or university and will provide my current registration form or official enrollment certificate. <span className="required-mark" aria-hidden="true">*</span></span>
+                    </label>
+                    {errors.enrolled && <FieldError id="enrolled-error">{errors.enrolled}</FieldError>}
+                  </div>
                 </div>
               )}
               {stage === 2 && (
