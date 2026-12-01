@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import PixelWolf from "@/app/(main)/(landing)/hero/pixel-wolf";
 import { recruitmentPath } from "@/recruitment/lib/site-paths";
 import { Icon } from "../components/ui";
+import { SkeletonBlock } from "../components/workspace-skeleton";
 
 export function MembershipFrame({ children, account }: { children: ReactNode; account?: ReactNode }) {
   return <main id="main-content" className="container portal membership-workspace membership-showcase">
@@ -29,4 +30,11 @@ export function MembershipWelcome({ title, description, account, children }: { t
       {children}
     </div>
   </section>;
+}
+
+export function MembershipLoading() {
+  return <div className="membership-loading" role="status">
+    <span className="sr-only">Checking membership…</span>
+    <div aria-hidden="true"><SkeletonBlock className="membership-loading-action" /><SkeletonBlock className="membership-loading-line" /></div>
+  </div>;
 }

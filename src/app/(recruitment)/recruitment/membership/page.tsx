@@ -4,10 +4,10 @@ import { AccessGuard } from '@/app/(recruitment)/recruitment/components/access-g
 import { ProcessShell } from '@/app/(recruitment)/recruitment/components/process-shell';
 import { signIn } from '@/app/(recruitment)/recruitment/auth/actions';
 import GoogleLogo from '@/components/google-logo';
-import { MembershipFrame, MembershipWelcome } from './membership-frame';
+import { MembershipFrame, MembershipLoading, MembershipWelcome } from './membership-frame';
 import { MemberWorkspace } from './member-workspace';
 import { recruitmentBasePath } from '@/recruitment/lib/site-paths';
-export default function MembershipPage(){return <ProcessShell contentHeight><Suspense fallback={<MembershipFrame><MembershipWelcome title="Finding your membership" description="Your Alpha identity, all in one place."><p role="status">Checking membership access…</p></MembershipWelcome></MembershipFrame>}><MembershipContent/></Suspense></ProcessShell>}
+export default function MembershipPage(){return <ProcessShell contentHeight><Suspense fallback={<MembershipFrame><MembershipWelcome title="Finding your membership" description="Your Alpha identity, all in one place."><MembershipLoading /></MembershipWelcome></MembershipFrame>}><MembershipContent/></Suspense></ProcessShell>}
 async function MembershipContent(){
  if(recruitmentBasePath&&process.env.ALPHA_PRACTICE_FORM==='1')return <MemberWorkspace accountId="practice-member" practice/>;
  const session=await accountSession();

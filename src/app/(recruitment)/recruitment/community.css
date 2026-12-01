@@ -89,6 +89,11 @@
 .membership-editor>.membership-kicker{color:#965500}
 .membership-welcome-copy>p{font-size:1rem;line-height:1.6;color:#536073;margin:0 0 24px;max-width:38ch}
 .membership-welcome-copy>a.button+button{margin-top:12px}
+.membership-loading{width:min(100%,220px)}
+.membership-loading>div{display:grid;gap:14px}
+.membership-loading-action{height:44px;border-radius:8px}
+.membership-loading-line{width:68%;height:14px}
+:root[data-reduced-motion=true] .membership-loading .workspace-skeleton-block{animation:none}
 .membership-google-button{display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .membership-google-mark{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#fff}
 @media(prefers-reduced-motion:no-preference){
