@@ -1,5 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { signIn } from '@/app/(recruitment)/recruitment/auth/actions';
 import { MembershipFrame, MembershipWelcome } from './membership-frame';
 import { record } from '@/recruitment/lib/drafts';
@@ -43,8 +44,9 @@ export function MemberWorkspace({accountId,accountEmail,practice=false}:{account
  function download(){if(!canvas.current||!member||!photo||!cardReady)return;canvas.current.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=member.id+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'image/png')}
  return <MembershipFrame account={<>{accountEmail&&<span>{accountEmail}</span>}<form action={signIn}><input type="hidden" name="destination" value="membership"/><button type="submit" className="text-button">Switch account</button></form></>}>
   {practice&&<p className="membership-practice">Sample preview · Not an issued ID</p>}
-  {loading?<MembershipWelcome title="Finding your membership" description="Your Alpha identity, all in one place."><p role="status" className="membership-loading">Checking membership…</p></MembershipWelcome>:!member?<MembershipWelcome title={invitations.length?"You’re invited":failed?"Unable to check membership":"No ID linked yet"} description={invitations.length?"Your next chapter starts here.":failed?"We couldn’t verify your membership. Try again shortly.":"Ask a System Admin to invite this Google account."}>
+  {loading?<MembershipWelcome title="Finding your membership" description="Your Alpha identity, all in one place."><p role="status" className="membership-loading">Checking membership…</p></MembershipWelcome>:!member?<MembershipWelcome title={invitations.length?"You’re invited":failed?"Unable to check membership":"No ID linked yet"} description={invitations.length?"Your next chapter starts here.":failed?"We couldn’t verify your membership. Try again shortly.":"Complete your application and the recruitment process. Your Membership ID will appear here once it has been issued."}>
     {invitations.map(invitation=><article className="membership-invitation" key={invitation.id}><h3>{invitation.full_name}</h3><p>{invitation.position} · Joined {invitation.joined_on}</p><button type="button" className="button button-orange" disabled={busy} onClick={()=>void accept(invitation)}>Accept membership</button></article>)}
+    {!failed&&!invitations.length&&<Link className="button button-orange" href="/recruitment/application?resume=1">Continue application</Link>}
     <button type="button" className="button button-secondary" disabled={busy} onClick={()=>setRetry(value=>value+1)}>Check again</button>
     <details className="membership-help"><summary>Invited with another email?</summary><p>Switch to the Google account Alpha invited. Existing members don’t need a recruitment application.</p></details>
    </MembershipWelcome>:<>
