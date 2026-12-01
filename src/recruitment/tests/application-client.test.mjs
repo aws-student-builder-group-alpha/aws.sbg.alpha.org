@@ -46,3 +46,14 @@ test("draft saves preserve explicit origin rejections instead of reporting an un
   const request = { accountId: id, payload: validSubmission(), expectedVersion: 0, mutationId: crypto.randomUUID() };
   assert.deepEqual(await saveApplicantDraft(request), denied);
 });
+
+test("draft conflict recovery accepts only a validated latest draft", async t => {
+  const payload = validSubmission();
+  const request = { accountId: id, payload, expectedVersion: 1, mutationId: crypto.randomUUID() };
+  const latestDraft = { ...payload, profile: { ...payload.profile, email: "applicant@example.test" }, id, status: "Draft", version: 2, savedAt: "2026-10-19T00:00:00Z" };
+  let response = { ok: false, code: "CONFLICT", message: "Changed", latestDraft };
+  t.mock.method(globalThis, "fetch", async () => Response.json(response, { status: 409 }));
+  assert.equal((await saveApplicantDraft(request)).latestDraft.version, 2);
+  response = { ...response, latestDraft: { ...latestDraft, version: -1 } };
+  assert.equal((await saveApplicantDraft(request)).latestDraft, undefined);
+});

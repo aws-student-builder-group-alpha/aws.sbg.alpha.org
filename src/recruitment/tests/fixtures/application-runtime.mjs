@@ -41,7 +41,19 @@ export async function applicationRuntime(origin = "https://application.example.t
   const handlers = await createApplicationRoute(async () => kind === "authenticated" ? {
     kind, applicant: identity, client: { rpc: async (name, args) => {
       try { return { data: await rpc(name, args), error: null }; }
-      catch (error) { return { data: null, error: { code: error.code, details: error.detail } }; }
+      catch (error) { return { data: null, error: { code: error.code, message: error.message, details: error.detail } }; }
+    }, from: table => {
+      if (table !== "applicant_drafts") throw new Error("Unexpected table");
+      return { select: () => ({ eq: (field, owner) => ({ maybeSingle: async () => {
+        if (field !== "owner_id") throw new Error("Unexpected owner filter");
+        const data = await db.transaction(async tx => {
+          await tx.exec("set local role authenticated");
+          await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [identity.id]);
+          return (await tx.query("select id,data,status,version,updated_at from public.applicant_drafts where owner_id=$1", [owner])).rows[0] ?? null;
+        });
+        if (data?.updated_at instanceof Date) data.updated_at = data.updated_at.toISOString();
+        return { data, error: null };
+      } }) }) };
     } },
   } : { kind }, origin);
   return {

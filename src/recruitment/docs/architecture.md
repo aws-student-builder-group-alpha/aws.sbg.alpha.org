@@ -1,3 +1,7 @@
+## Draft conflict recovery - 1 December 2026
+
+On a revision conflict the authenticated save action may return the same applicant's latest validated draft. The save queue compares it with the last acknowledged baseline and the local edits, merging only non-overlapping changes. Role selection and the scenario response are treated as a single conflict group. A merged retry uses the latest revision and a fresh operation ID; overlapping, invalid or repeatedly changing drafts remain blocked with local input preserved. Uncertain writes still retry their original operation ID.
+
 ## Unrestricted submissions - 1 December 2026
 
 Migration 20261201120000 removes the intake state and time checks from submission while preserving account authorization, validation, locking and idempotency. The applicant state reports accepting submissions; historical intake settings and audit records remain intact. Apply the migration before using the updated interface against a database.

@@ -28,3 +28,32 @@ test("the draft action reports new and legacy conflicts without retrying or chan
     assert.deepEqual(request, before);
   }
 });
+
+test("revision conflicts return only the verified applicant's latest valid draft", async () => {
+  const accountId = crypto.randomUUID(), id = crypto.randomUUID();
+  const payload = { ...emptyDraftInput(), processingConsent: true };
+  let owner;
+  const save = await createDraftSave(async () => ({
+    kind: "authenticated", applicant: { id: accountId, email: "applicant@example.test" },
+    client: {
+      rpc: async () => ({ data: null, error: { code: "PT409", message: "Draft changed" } }),
+      from: table => { assert.equal(table, "applicant_drafts"); return { select: () => ({ eq: (field, value) => { assert.equal(field, "owner_id"); owner = value; return { maybeSingle: async () => ({ data: { id, data: payload, status: "Draft", version: 2, updated_at: "2026-12-01T00:00:00Z" }, error: null }) }; } }) }; },
+    },
+  }));
+  const result = await save({ accountId, payload, expectedVersion: 1, mutationId: crypto.randomUUID() });
+  assert.equal(owner, accountId);
+  assert.equal(result.code, "CONFLICT");
+  assert.equal(result.latestDraft.id, id);
+  assert.equal(result.latestDraft.version, 2);
+});
+
+test("a failed latest-draft lookup preserves the original conflict", async () => {
+  const accountId = crypto.randomUUID();
+  const save = await createDraftSave(async () => ({
+    kind: "authenticated", applicant: { id: accountId, email: "applicant@example.test" },
+    client: { rpc: async () => ({ data: null, error: { code: "PT409", message: "Draft changed" } }), from: () => { throw new Error("read unavailable"); } },
+  }));
+  const result = await save({ accountId, payload: { ...emptyDraftInput(), processingConsent: true }, expectedVersion: 1, mutationId: crypto.randomUUID() });
+  assert.equal(result.code, "CONFLICT");
+  assert.equal(result.latestDraft, undefined);
+});

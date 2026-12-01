@@ -1,3 +1,7 @@
+## Draft conflict recovery - 1 December 2026
+
+Independent changes from a newer saved draft are reconciled without interrupting the applicant. If changes overlap, retain the local answers and show the existing conflict recovery rather than overwriting either version.
+
 ## Unrestricted submissions - 1 December 2026
 
 Review & submit does not show intake availability or a refresh control and does not disable submission based on the former schedule. Administrator intake pages describe the unrestricted submission policy instead of offering scheduling controls.

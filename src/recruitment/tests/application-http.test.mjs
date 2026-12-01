@@ -34,6 +34,22 @@ test("application HTTP derives ownership and denies anonymous, staff, and accoun
   const get = await runtime.handlers.GET(new Request("https://application.example.test/api/application?accountId=" + crypto.randomUUID()));
   assert.equal(get.status, 403);
 });
+test("stale draft saves return the signed-in applicant's latest revision", async () => {
+  const original = runtime.identity;
+  runtime.setIdentity(await runtime.addIdentity());
+  try {
+    const input = validSubmission();
+    assert.equal((await save(input)).status, 200);
+    const changed = { ...input, profile: { ...input.profile, preferredName: "Remote edit" } };
+    assert.equal((await save(changed, 1)).status, 200);
+    const response = await save(input, 1);
+    assert.equal(response.status, 409);
+    const result = await response.json();
+    assert.equal(result.latestDraft.version, 2);
+    assert.equal(result.latestDraft.profile.preferredName, "Remote edit");
+    assert.equal(result.latestDraft.profile.email, runtime.identity.email);
+  } finally { runtime.setIdentity(original); }
+});
 test("actual route saves, validates acknowledged SQL draft, returns one canonical receipt, and withdraws once", async () => {
   const incomplete = validSubmission(); incomplete.answers.motivation = "Too short";
   assert.equal((await save(incomplete)).status, 200);

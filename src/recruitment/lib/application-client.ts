@@ -5,16 +5,23 @@ import type { SaveRequest, SaveResult } from "./drafts.ts";
 import { fetchJson, COMMAND_TIMEOUT_MS } from "./http-request.ts";
 
 const unavailable = () => ({ ok: false as const, code: "UNAVAILABLE" as const, message: "The change could not be confirmed and may have completed. Retry the same request or check the latest details." });
+function parsedDraft(value: unknown) {
+  if (!record(value) || !record(value.profile) || typeof value.profile.email !== "string") return null;
+  const { email, ...profile } = value.profile;
+  const { id, version, savedAt, status, ...input } = value;
+  return draftFromRow({ id, version, status, data: { ...input, profile }, updated_at: savedAt }, email);
+}
 export async function saveApplicantDraft(request: SaveRequest): Promise<SaveResult> {
   try {
     const { response, data } = await fetchJson("/recruitment/api/application", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save", request }) }, COMMAND_TIMEOUT_MS);
-    if (response.ok && record(data) && data.ok === true && record(data.draft) && record(data.draft.profile) && typeof data.draft.profile.email === "string") {
-      const { email, ...profile } = data.draft.profile;
-      const { id, version, savedAt, status, ...input } = data.draft;
-      const draft = draftFromRow({ id, version, status, data: { ...input, profile }, updated_at: savedAt }, email);
+    if (response.ok && record(data) && data.ok === true) {
+      const draft = parsedDraft(data.draft);
       if (draft) return { ok: true, draft };
     }
-    if (!response.ok && isApplicationFailure(data) && ["VALIDATION","UNAUTHENTICATED","ACCOUNT_CHANGED","STAFF_ACCOUNT","DENIED","CONFLICT","SUBMITTED","UNAVAILABLE"].includes(data.code)) return data as Extract<SaveResult, { ok: false }>;
+    if (!response.ok && isApplicationFailure(data) && ["VALIDATION","UNAUTHENTICATED","ACCOUNT_CHANGED","STAFF_ACCOUNT","DENIED","CONFLICT","SUBMITTED","UNAVAILABLE"].includes(data.code)) {
+      const latestDraft = data.code === "CONFLICT" && record(data) ? parsedDraft((data as unknown as Record<string, unknown>).latestDraft) : null;
+      return { ok: false, code: data.code, message: data.message, ...(data.errors ? { errors: data.errors } : {}), ...(latestDraft ? { latestDraft } : {}) } as Extract<SaveResult, { ok: false }>;
+    }
     return unavailable();
   } catch { return unavailable(); }
 }
