@@ -43,7 +43,7 @@
   display: grid;
   justify-items: center;
   gap: clamp(16px, 6svh, 36px);
-  width: min(82vw, 82svh, 460px);
+  width: min(82vw, 76svh, 460px);
 }
 
 .alpha-page-loader-scene {
@@ -78,6 +78,22 @@
   animation: alpha-page-loader-hop 1100ms both;
 }
 
+.alpha-home-wolf-flight {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 10001;
+  transform-origin: center;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+body:has(> .alpha-home-wolf-flight) :is(.alpha-page-loader-wolf, .alpha-opening-mascot, .alpha-journey-wolf) {
+  visibility: hidden;
+}
+
+body:has(> .alpha-home-wolf-flight) .alpha-opening-mascot .alpha-wolf-sculpture { animation: none; }
+
 .alpha-page-loader .alpha-wolf-paw {
   transform-box: fill-box;
   transform-origin: 70% 90%;
@@ -105,6 +121,23 @@
   line-height: 1;
   letter-spacing: -.045em;
   white-space: nowrap;
+}
+
+.alpha-page-loader-caption {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.alpha-page-loader-label {
+  margin: 0;
+  color: #fff8ed;
+  font-family: var(--font-geist-sans, var(--font-sans, system-ui)), sans-serif;
+  font-size: clamp(1rem, min(4.75vw, 4.75svh), 1.625rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .alpha-page-loader-track {

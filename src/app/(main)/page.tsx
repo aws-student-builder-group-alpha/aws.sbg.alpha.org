@@ -1,5 +1,6 @@
 import SceneTransition from "@/app/(main)/(landing)/scene-transition"
 import JourneyWolf from "@/app/(main)/(landing)/journey-wolf"
+import { HOME_WOLF_JUMP } from "@/app/(main)/(landing)/home-wolf-jump"
 import LandingMotion from "@/app/(main)/(landing)/landing-motion"
 import CoreMembers from "@/app/(main)/(landing)/team/core-members"
 import Footer from "@/app/(main)/(landing)/shared/footer"
@@ -21,6 +22,7 @@ export default function Home() {
         <JourneyWolf />
         <CommunityDock />
         <OpeningSequence />
+        <script dangerouslySetInnerHTML={{ __html: HOME_WOLF_JUMP }} />
         <LandingMotion>
           <MotionRibbon />
           <Benefits />
