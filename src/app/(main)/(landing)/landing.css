@@ -311,6 +311,7 @@
   background: #302b36;
 }
 
+.alpha-flight-image picture { position: absolute; inset: 0; }
 .alpha-flight-image img { object-fit: contain; }
 .alpha-photo-flight figcaption {
   margin-top: 8px;
