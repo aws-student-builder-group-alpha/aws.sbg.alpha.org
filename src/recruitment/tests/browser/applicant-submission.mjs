@@ -997,55 +997,21 @@ try {
   faults.stallBeforeSubmit=false;await page.getByRole("button",{name:"Retry same submission",exact:true}).click();await page.waitForFunction(()=>window.destination.startsWith("/recruitment/application?application="));
   passed.push("an empty reconciliation read never assumes an aborted submission rolled back; same request remains frozen and retryable");
 
-  await mountEditor();
-  await page.getByRole('button',{name:'Refresh intake availability',exact:true}).click();
-  await page.getByRole('status').filter({hasText:'Intake details updated. Your draft is preserved.'}).waitFor();
-  assert.equal(await page.locator('.process-intake-status :is(button,a,[role="alert"])').count(),0);
-  assert.equal(await page.locator('.process-intake-status').evaluate(node=>Boolean(node.closest('.callout'))),false,'Routine success is compact text');
-  assert.equal(await page.getByRole('button',{name:'Check latest details',exact:true}).count(),0);
-  assert.equal(await page.getByRole('button',{name:'Reload saved draft',exact:true}).count(),0);
-  for(const width of [375,1440]){await page.setViewportSize({width,height:width===375?812:950});await page.getByRole('button',{name:'Refresh intake availability',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:path.join(artifactDir,`apply-intake-status-${width}.png`)});}
-  await runtime.db.exec("update recruitment_settings set intake_state='paused'");
+  for (const intakeState of ['paused','closed']) {
+    await runtime.db.exec(`update recruitment_settings set intake_state='${intakeState}'`);
+    await mountEditor();
+    assert.equal(await page.getByRole('button',{name:'Refresh intake availability',exact:true}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'Submit application',exact:true}).isEnabled(),true);
+  }
+  faults.stateFailure=true;
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
-  await page.getByText(/Intake is paused/).waitFor();
-  assert.equal(await page.locator('.process-intake-status').count(),0,'A successful focus refresh remains silent and clears routine success');
-  faults.stateFailure=true;await page.getByRole('button',{name:'Refresh intake availability',exact:true}).click();
-  await page.getByRole('button',{name:'Retry intake refresh',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Retry checking application',exact:true}).waitFor();
   assert.equal(await page.getByRole('alert').filter({hasText:'Latest intake details could not be checked'}).count(),1);
-  assert.equal(await page.getByRole('button',{name:'Reload saved draft',exact:true}).count(),0,'Read failure offers a relevant retry without discarding input');
-  faults.stateFailure=false;await page.getByRole('button',{name:'Retry intake refresh',exact:true}).click();
-  await page.getByRole('button',{name:'Retry intake refresh',exact:true}).waitFor({state:'detached'});
-  assert.equal(await page.locator('.process-intake-status').count(),0,'Only explicit Refresh intake availability announces success');
+  faults.stateFailure=false;
+  await page.getByRole('button',{name:'Retry checking application',exact:true}).click();
+  await page.getByRole('button',{name:'Retry checking application',exact:true}).waitFor({state:'detached'});
   await runtime.open();
-  passed.push('explicit intake refresh has quiet polite status, focus refresh stays silent, and failed reads retain relevant retry without reload');
-
-  await runtime.db.exec("update recruitment_settings set intake_state='paused'");
-  await mountEditor();
-  await page.getByText(/Intake is paused/).waitFor();
-  assert.equal(await page.getByRole("button",{name:"Submit application",exact:true}).isDisabled(),true);
-  await selectStep(3);
-  await page.locator("#collaboration").fill("Draft editing is available outside intake.");
-  await autosave();
-  await until(()=>faults.posts.some(post=>post.action==="save"));
-  await runtime.open();
-  await selectStep(5);
-  await page.getByRole("button",{name:"Refresh intake availability",exact:true}).click();
-  await page.waitForFunction(()=>!document.querySelector('button[type="submit"]').disabled);
-  passed.push("paused intake disables submission while drafts stay editable; availability refresh enables submission");
-  await mountEditor();
-  await runtime.db.exec("update recruitment_settings set intake_state='closed'");
-  await page.getByRole("button",{name:"Submit application",exact:true}).click();
-  await page.getByText(/Intake is currently unavailable/).waitFor();
-  assert.equal(await page.getByRole("button",{name:"Submit application",exact:true}).isDisabled(),true);
-  await page.getByRole("button",{name:"Refresh intake availability",exact:true}).click();
-  await page.getByText(/Intake is closed/).waitFor();
-  await selectStep(3);
-  await page.locator("#collaboration").fill("Preserved after closed intake rejection");
-  await autosave();
-  await until(()=>faults.posts.some(post=>post.action==="save"));
-  assert.equal(await page.locator("#motivation").inputValue(),validSimplifiedSubmission().answers.motivation);
-  await runtime.open();
-  passed.push("a stale accepting form is rejected after closure, retains answers, refreshes closed copy and still saves drafts");
+  passed.push('former intake states do not disable submission or show an intake refresh control');
 
 
   await mountEditor(validSimplifiedSubmission(),{stallAfterCommit:"submit"});

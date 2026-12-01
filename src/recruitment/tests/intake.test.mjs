@@ -53,18 +53,17 @@ test("current administrator, Google identity and MFA are checked before reads an
   for(const status of ["suspended","revoked"]){await rt.db.query("update staff_memberships set status=$1 where user_id=$2",[status,rt.admin.id]);await assert.rejects(change(req),e=>e.code==="42501");}await rt.db.query("update staff_memberships set status='active' where user_id=$1",[rt.admin.id]);
   await rt.db.query("delete from auth.identities where user_id=$1",[rt.admin.id]);await assert.rejects(change(req),e=>e.code==="42501");await rt.db.query("insert into auth.identities values($1,'google')",[rt.admin.id]);
 });
-test("pause/close block new submissions while draft saving and original successful submission retry remain available",async()=>{
-  await windowState();const submitted=await rt.createApplication(),owner=await rt.addIdentity();rt.as(owner);
-  await rt.rpc("save_applicant_draft",{p_data:validSubmission(),p_expected_version:0,p_mutation_id:crypto.randomUUID()});
-  for(const action of ["pause","close"]){rt.as(rt.admin);await change(await command(action));rt.as(owner);
-    await assert.rejects(rt.rpc("submit_applicant_application",{p_expected_version:1,p_mutation_id:crypto.randomUUID()}),e=>e.code==="PT423");
-    const version=(await rt.db.query("select version from applicant_drafts where owner_id=$1",[owner.id])).rows[0].version;
-    await rt.rpc("save_applicant_draft",{p_data:validSubmission(),p_expected_version:version,p_mutation_id:crypto.randomUUID()});
-    const publicState=await rt.rpc("get_application_state");assert.equal(publicState.intake.state,action==="pause"?"paused":"closed");assert.equal(publicState.intake.accepting,false);assert.deepEqual(Object.keys(publicState.intake).sort(),["accepting","closesAt","opensAt","serverNow","state"]);
+test("former pause and close states do not block applicants or expose private reasons",async()=>{
+  await windowState();
+  for(const action of ["pause","close"]){
+    rt.as(rt.admin);await change(await command(action));
+    const owner=await rt.addIdentity();rt.as(owner);
+    await rt.rpc("save_applicant_draft",{p_data:validSubmission(),p_expected_version:0,p_mutation_id:crypto.randomUUID()});
+    const publicState=await rt.rpc("get_application_state");assert.equal(publicState.intake.accepting,true);
     assert.equal(JSON.stringify(publicState).includes("Synthetic private intake reason"),false);
-    rt.as(submitted.owner);assert.equal((await rt.rpc("submit_applicant_application",{p_expected_version:1,p_mutation_id:submitted.app.submitMutationId??crypto.randomUUID()})).id,submitted.app.id);
+    assert.equal((await rt.rpc("submit_applicant_application",{p_expected_version:1,p_mutation_id:crypto.randomUUID()})).status,"Submitted");
   }
-  rt.as(submitted.owner);assert.equal((await rt.rpc("withdraw_applicant_application",{p_expected_version:1,p_mutation_id:crypto.randomUUID()})).status,"Withdrawn");rt.as(rt.admin);
+  rt.as(rt.admin);
 });
 test("private future-change audit has deterministic bounded pages",async()=>{
   await windowState();for(let i=0;i<28;i++)await change(await command(i%2?"resume":"pause","Private audit "+i));

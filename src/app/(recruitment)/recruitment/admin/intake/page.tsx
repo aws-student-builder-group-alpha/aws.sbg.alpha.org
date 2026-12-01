@@ -1,15 +1,12 @@
 import { AdminPageSkeleton } from "@/app/(recruitment)/recruitment/components/workspace-skeleton";
 import { Suspense } from "react";
-import { readIntake } from "@/recruitment/lib/server/intake";
 import { AccessGuard } from "@/app/(recruitment)/recruitment/components/access-guard";
-import { IntakeWorkspace } from "@/app/(recruitment)/recruitment/components/intake-workspace";
 import { administratorSession, AdminUnavailable } from "../access";
 
 async function IntakeContent() {
   const session = await administratorSession();
   if (session) {
-    const result = await readIntake(session.identity.id);
-    if (result.ok) return <AccessGuard accountId={session.identity.id} expected="administrator"><IntakeWorkspace key={session.identity.id} accountId={session.identity.id} initialState={result.data} /></AccessGuard>;
+    return <AccessGuard accountId={session.identity.id} expected="administrator"><main id="main-content" className="container portal workspace-redesign workspace-intake"><h1>Intake</h1><p>Applications can be submitted at any time. The previous intake schedule and controls no longer restrict submissions.</p></main></AccessGuard>;
   }
   return <AdminUnavailable title="Intake is unavailable" />;
 }

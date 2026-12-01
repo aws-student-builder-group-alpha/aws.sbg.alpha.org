@@ -1,3 +1,7 @@
+## Unrestricted submissions - 1 December 2026
+
+Applications may be submitted at any time. The former intake schedule, pause and closure settings do not restrict submissions. Eligibility, evidence and one-application-per-role rules still apply.
+
 ## Multiple role applications - 21 November 2026
 
 Applicants may submit one application per role across the sixteen opportunities. Keep one editable draft at a time. Every submitted application retains its own reference, immutable answers, enrollment document, status and history. Withdrawing closes only that role's application and does not allow another submission to the same role. Other roles remain available. The application portal has a left application switcher on desktop and a horizontal list above the selected receipt on phones. This owner decision supersedes the earlier one-application-per-account limit.

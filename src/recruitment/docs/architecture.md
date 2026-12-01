@@ -1,3 +1,7 @@
+## Unrestricted submissions - 1 December 2026
+
+Migration 20261201120000 removes the intake state and time checks from submission while preserving account authorization, validation, locking and idempotency. The applicant state reports accepting submissions; historical intake settings and audit records remain intact. Apply the migration before using the updated interface against a database.
+
 ## Multiple role applications - 21 November 2026
 
 Migration 20261121140000 replaces the unique application owner constraint with unique owner/opportunity, owner/source-draft-version and owner/submission-mutation indexes. The single working draft remains owner-unique and monotonically versioned. Starting another application uses fresh consent and a version-checked save against the previous draft revision, clearing answers and declarations without changing submitted snapshots. The 20261121143000 follow-up timestamps the new processing consent when a submitted draft starts another application, retaining the original timestamp in each earlier snapshot. Old tabs conflict rather than overwriting the newer draft. A submitted draft is hidden from the editor until the applicant starts another role.

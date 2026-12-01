@@ -119,8 +119,7 @@ export function OpportunityDirectory({ entry }: { entry: Entry }) {
           <p>Find a team to learn and build with.</p>
           <div className="roles-period">
             <p><Icon name="calendar" size={16} />Recruitment</p>
-            <strong>1–30 November 2026</strong>
-            <span>Philippine time</span>
+            <strong>Applications open</strong>
           </div>
         </div>
         <section className="roles-guide" aria-labelledby="roles-guide-heading">

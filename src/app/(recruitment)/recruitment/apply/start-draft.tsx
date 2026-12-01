@@ -56,7 +56,7 @@ export function StartDraft({ applicant, onCreated, requestedOpportunity, signOut
           <li>A view-only resume link is required before submission. A portfolio link is optional.</li>
           <li>Upload your current registration form (COR) or official enrollment certificate showing your name, school and current term. PDF, JPG or PNG, up to 3 MB.</li>
         </ul>
-        <p>Submit between <strong>1–30 November 2026</strong>, Philippine time. You can apply once per role and keep one draft at a time. Withdrawal is final for that role.</p>
+        <p>You can apply once per role and keep one draft at a time. Withdrawal is final for that role.</p>
       </details>}
     </div>
   </>;

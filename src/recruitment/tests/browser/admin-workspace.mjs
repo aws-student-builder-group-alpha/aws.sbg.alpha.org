@@ -97,7 +97,7 @@ try {
   assert.equal(await intakePanel.locator(".admin-intake-state").textContent(),"Accepting");
   assert.equal(await staffPanel.locator(".admin-metric-value").textContent(),"2");
   assert.equal(await page.getByRole("link",{name:"Open applications",exact:true}).getAttribute("href"),"/recruitment/admin/applications");
-  assert.equal(await intakePanel.getByRole("link",{name:"Manage intake"}).getAttribute("href"),"/recruitment/admin/intake");
+  assert.equal(await intakePanel.getByRole("link",{name:"View intake"}).getAttribute("href"),"/recruitment/admin/intake");
   assert.equal(await staffPanel.getByRole("link",{name:"Manage staff"}).getAttribute("href"),"/recruitment/admin/staff");
   assert.equal(await page.getByRole("table",{name:"Recent applications"}).locator("tbody tr").count(),5);
   assert.deepEqual(await page.locator(".admin-status-legend dd").allTextContents(),["20","8","4","2","1","1"],"Breakdown uses verified full-queue status totals");
@@ -191,14 +191,14 @@ try {
   await page.getByText('Status breakdown is unavailable.',{exact:false}).waitFor();
   assert.deepEqual(await metrics.allTextContents(),Array(3).fill('Unavailable'));
   assert.equal(await staffPanel.locator(".admin-metric-value").textContent(),"Unavailable");
-  assert.equal(await intakePanel.getByText('Intake unavailable.',{exact:false}).isVisible(),true);
+  assert.equal(await intakePanel.getByText('Applications can be submitted at any time.',{exact:true}).isVisible(),true);
   assert.equal(await page.getByRole('button',{name:'Refresh overview'}).isEnabled(),true);
   await page.evaluate(data=>window.mount({...data,applications:{...data.applications,items:[],queue:{total:0,statusCounts:Object.fromEntries(Object.keys(data.applications.queue.statusCounts).map(status=>[status,0]))}},staff:[]}),data);
   await page.getByText('No submitted applications yet.',{exact:true}).waitFor();
   assert.deepEqual(await metrics.allTextContents(),['0','0','0']);
   assert.equal(await staffPanel.locator(".admin-metric-value").textContent(),"0");
   await page.evaluate(data=>window.mount({...data,intake:{...data.intake,accepting:false,serverNow:'2026-12-01T00:00:00Z'}}),data);
-  await intakePanel.getByText('Deadline passed',{exact:true}).waitFor();
+  await intakePanel.getByText('Applications can be submitted at any time.',{exact:true}).waitFor();
   await page.setViewportSize({width:1440,height:950});
   const sidebar = page.locator('.admin-sidebar');
   const account = sidebar.locator('.admin-account');

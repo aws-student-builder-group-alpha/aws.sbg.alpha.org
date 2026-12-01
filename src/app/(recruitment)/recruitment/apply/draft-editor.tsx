@@ -11,7 +11,6 @@ import { availabilitySubmissionError, editableDraft, emptyAvailabilityRange, upg
 import type { Applicant, Draft, DraftInput } from "@/recruitment/lib/drafts";
 import { DraftSaveQueue } from "@/recruitment/lib/draft-save-queue";
 import { applicationCommand, applicationState, saveApplicantDraft } from "@/recruitment/lib/application-client";
-import { intakeAvailability } from "@/recruitment/lib/intake";
 import { applicationsIn, validateSubmission } from "@/recruitment/lib/applications";
 import type { ApplicationCommand, Intake } from "@/recruitment/lib/applications";
 import { blockedDestination, simplifiedStages } from "@/recruitment/lib/application-progress";
@@ -72,11 +71,11 @@ function Field({
   );
 }
 
-export function DraftEditor({ applicant, initialDraft, intake, requestedOpportunity, signOutFailed = false, practice = false, previousDraft, appliedRoles = [] }: { applicant: Applicant; initialDraft: Draft | null; intake: Intake; requestedOpportunity?: string; signOutFailed?: boolean; practice?: boolean; previousDraft?: Draft | null; appliedRoles?: string[] }) {
+export function DraftEditor({ applicant, initialDraft, requestedOpportunity, signOutFailed = false, practice = false, previousDraft, appliedRoles = [] }: { applicant: Applicant; initialDraft: Draft | null; intake: Intake; requestedOpportunity?: string; signOutFailed?: boolean; practice?: boolean; previousDraft?: Draft | null; appliedRoles?: string[] }) {
   const [draft, setDraft] = useState(initialDraft);
-  return draft ? <ApplicationWizard key={draft.id} applicant={applicant} initialDraft={draft} appliedRoles={appliedRoles} initialIntake={intake} requestedOpportunity={requestedOpportunity} signOutFailed={signOutFailed} practice={practice} /> : <StartDraft applicant={applicant} previousDraft={previousDraft} onCreated={setDraft} requestedOpportunity={requestedOpportunity} signOutFailed={signOutFailed} />;
+  return draft ? <ApplicationWizard key={draft.id} applicant={applicant} initialDraft={draft} appliedRoles={appliedRoles} requestedOpportunity={requestedOpportunity} signOutFailed={signOutFailed} practice={practice} /> : <StartDraft applicant={applicant} previousDraft={previousDraft} onCreated={setDraft} requestedOpportunity={requestedOpportunity} signOutFailed={signOutFailed} />;
 }
-function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOpportunity, signOutFailed, practice, appliedRoles }: { applicant: Applicant; initialDraft: Draft; initialIntake: Intake; requestedOpportunity?: string; signOutFailed: boolean; practice: boolean; appliedRoles: string[] }) {
+function ApplicationWizard({ applicant, initialDraft, requestedOpportunity, signOutFailed, practice, appliedRoles }: { applicant: Applicant; initialDraft: Draft; requestedOpportunity?: string; signOutFailed: boolean; practice: boolean; appliedRoles: string[] }) {
   const router = useRouter();
   const vacancies = useOpportunityAvailability() ?? null;
   const [queue] = useState(() => {
@@ -101,12 +100,11 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
   const [stage, setStage] = useState(() => blockedDestination(editableDraft(upgradeDraft(initialDraft)), upgradeDraft(initialDraft).stage)?.stage ?? upgradeDraft(initialDraft).stage);
   const [scenarioReviewVisible, setScenarioReviewVisible] = useState(initialDraft.formVersion === 2 && initialDraft.scenarioReviewedOpportunityId !== initialDraft.opportunityId);
   const [dismissedOpportunity, setDismissedOpportunity] = useState<string>();
-  const [intake, setIntake] = useState(initialIntake);
   const [frozen, setFrozen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [submissionFeedback, setSubmissionFeedback] = useState<{ kind: "error" | "uncertain"; message: string } | null>(null);
-  const [intakeFeedback, setIntakeFeedback] = useState<{ kind: "status" | "error"; message: string } | null>(null);
+  const [intakeFeedback, setIntakeFeedback] = useState<{ kind: "error"; message: string } | null>(null);
   const [accessLost, setAccessLost] = useState(false);
   const [practiceFinished, setPracticeFinished] = useState(false);
   function patch(changes: Partial<DraftInput>) {
@@ -119,19 +117,17 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
   const submissionAbort = useRef<AbortController | null>(null);
   const latestRead = useRef(0);
   useEffect(() => { active.current = true; return () => { active.current = false; submissionAbort.current?.abort(); }; }, []);
-  async function checkLatest(announceIntake = false) {
+  async function checkLatest() {
     const read = ++latestRead.current;
     setIntakeFeedback(null);
     if (!pendingSubmission.current) setSubmissionFeedback(null);
     const result = await applicationState(applicant.id);
     if (!active.current || read !== latestRead.current) return;
     if (result.ok) {
-      setIntake(result.data.intake);
       const submitted = applicationsIn(result.data).find(item => item.sourceDraftVersion === (pendingSubmission.current?.expectedVersion ?? queue.getSnapshot().draft.version))
         ?? (result.data.applications === undefined ? result.data.application : null);
       if (submitted) { queue.freeze(); setFrozen(true); router.replace("/recruitment/application?application=" + submitted.id); router.refresh(); }
       else if (pendingSubmission.current) setSubmissionFeedback({ kind: "uncertain", message: "No receipt is available yet. An earlier submission may still complete. Retry the same submission." });
-      else if (announceIntake) setIntakeFeedback({ kind: "status", message: "Intake details updated. Your draft is preserved." });
     } else {
       if (pendingSubmission.current) setSubmissionFeedback({ kind: "uncertain", message: result.message });
       else setIntakeFeedback({ kind: "error", message: result.message });
@@ -176,7 +172,6 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
       queue.unfreeze(); setFrozen(false);
       if (result.code === "VALIDATION") { setSubmissionFeedback(null); showValidation(result.errors && Object.keys(result.errors).length ? result.errors : { form: result.message }); }
       else if (result.errors) showValidation(result.errors);
-      if (result.code === "INTAKE_CLOSED") setIntake(current => ({ ...current, accepting: false }));
     }
   }
   async function saveExit() {
@@ -325,7 +320,7 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
     {genericError && <div className="process-recovery"><p className="field-error" ref={genericErrorRef} tabIndex={-1} role="alert">{genericError}</p>{!frozen && <button type="button" className="text-button" onClick={() => { if (window.confirm("Reload the saved draft and discard any unsaved edits?")) window.location.reload(); }}>Reload saved draft</button>}</div>}
     {state.error && <div className="process-recovery">{state.error.code !== "VALIDATION" && <p role="alert">{state.error.message}</p>}<div className="inline-actions"><button type="button" className="text-button" onClick={() => void retrySave()}>Retry save</button>{state.error.code === "UNAUTHENTICATED" && <Link href="/recruitment/apply" target="_blank" rel="noopener noreferrer">Sign in in another tab</Link>}{state.error.code === "CONFLICT" && <button type="button" className="text-button" onClick={() => { if (window.confirm("Reload the saved draft and discard these unsaved edits?")) window.location.reload(); }}>Reload saved draft</button>}</div></div>}
     {submissionFeedback && <div className="process-recovery">{(!genericError || submissionFeedback.kind === "uncertain") && <p role="alert">{submissionFeedback.message}</p>}<div className="inline-actions">{submissionFeedback.kind === "uncertain" && <button type="button" className="button button-orange" disabled={submitting} onClick={() => void submit()}>Retry same submission</button>}<button type="button" className="text-button" disabled={submitting} onClick={() => void checkLatest()}>Check latest details</button>{!frozen && !genericError && <button type="button" className="text-button" onClick={() => { if (window.confirm("Reload the saved draft and discard any unsaved edits?")) window.location.reload(); }}>Reload saved draft</button>}</div></div>}
-    {intakeFeedback?.kind === "error" && <div className="process-recovery"><p role="alert">{intakeFeedback.message}</p><button type="button" className="text-button" disabled={submitting} onClick={() => void checkLatest()}>Retry intake refresh</button></div>}
+    {intakeFeedback?.kind === "error" && <div className="process-recovery"><p role="alert">{intakeFeedback.message}</p><button type="button" className="text-button" disabled={submitting} onClick={() => void checkLatest()}>Retry checking application</button></div>}
   </>;
   return (
     <ProcessShell contentHeight surface="paper" unsaved={!practice && (state.phase !== "saved" || frozen)}>
@@ -570,8 +565,6 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
               )}
               {stage === 5 && (
                 <div className="process-form-section">
-                  {!practice && (intake.accepting ? <div className="process-intake-availability"><p>Intake is open · 1–30 November 2026, Philippine time.</p><button type="button" className="text-button" disabled={submitting} onClick={() => void checkLatest(true)}>Refresh intake availability</button></div> : <Callout tone="warning">{intakeAvailability(intake)}<button type="button" className="text-button" disabled={submitting} onClick={() => void checkLatest(true)}>Refresh intake availability</button></Callout>)}
-                  {intakeFeedback?.kind === "status" && <p className="process-intake-status" role="status">{intakeFeedback.message}</p>}
                   <section className="process-evidence-summary"><h3>Supporting evidence</h3><p>Resume: {app.resumeUrl ? <a href={app.resumeUrl} target="_blank" rel="noopener noreferrer">Open saved link</a> : "Not provided"}</p>{app.portfolioUrl && <p>Portfolio: <a href={app.portfolioUrl} target="_blank" rel="noopener noreferrer">Open saved link</a></p>}<EnrollmentUpload readOnly accountId={applicant.id} disabled error={errors.proofOfEnrollment} onReady={setEnrollmentReady} practice={practice} /><button className="text-button" type="button" disabled={frozen} onClick={() => goStage(3)}>Edit supporting evidence</button></section>
                   <ApplicationContent application={app} onEdit={next => goStage(next === 4 ? 5 : next)} excludeEvidence />
                   <div className="process-declarations">
@@ -601,7 +594,7 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
             notice={practiceFinished ? <Callout tone="success" title="Practice complete"><p role="status">Your answers passed validation. No application was sent.</p></Callout> : submissionNotice}
           >
             <button className="button button-secondary" type="button" disabled={frozen || stage === 1} onClick={() => goStage(simplifiedStages[simplifiedStages.indexOf(stage) - 1])}>Back</button>
-            <button className="button button-orange" type="submit" form="application-draft-form" disabled={frozen || exiting || stage === 5 && !intake.accepting}>
+            <button className="button button-orange" type="submit" form="application-draft-form" disabled={frozen || exiting}>
               {stage === 5 ? practice ? "Submit test application" : submitting ? "Submitting…" : "Submit application" : "Continue"}
               <Icon name="arrow" size={17} />
             </button>

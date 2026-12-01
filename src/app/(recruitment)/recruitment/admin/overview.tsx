@@ -12,15 +12,7 @@ import type { StaffMember } from "@/recruitment/lib/staff";
 
 const statuses = ["Submitted", "Under Review", "Accepted", "Waitlisted", "Not Selected", "Withdrawn"] as const;
 
-function intakeStatus(intake: IntakeState | null) {
-  if (!intake) return undefined;
-  if (intake.state === "closed") return "Closed";
-  if (Date.parse(intake.serverNow) >= Date.parse(intake.closesAt)) return "Deadline passed";
-  if (intake.accepting) return "Accepting";
-  return intake.state === "paused" ? "Paused" : "Scheduled";
-}
-
-export function AdminOverview({ applications, staff, intake }: { applications: EvaluationList | null; staff: StaffMember[] | null; intake: IntakeState | null }) {
+export function AdminOverview({ applications, staff }: { applications: EvaluationList | null; staff: StaffMember[] | null; intake: IntakeState | null }) {
   const router = useRouter();
   const [refreshing, refresh] = useTransition();
   const [statusExpanded, setStatusExpanded] = useState(false);
@@ -35,7 +27,7 @@ export function AdminOverview({ applications, staff, intake }: { applications: E
   ];
 
   return <main id="main-content" className="admin-page admin-overview">
-    <AdminPageHeader title="Overview" description="Track applications, staff access and the recruitment schedule.">
+    <AdminPageHeader title="Overview" description="Track applications and staff access.">
       <Link href="/recruitment/admin/applications" className="button button-orange">Open applications <Icon name="arrow" size={16} /></Link>
       <button type="button" className="button button-secondary" disabled={refreshing} onClick={() => refresh(() => router.refresh())}>
         {refreshing ? "Refreshing…" : "Refresh overview"}
@@ -74,15 +66,8 @@ export function AdminOverview({ applications, staff, intake }: { applications: E
       <div className="admin-overview-context">
         <section className="admin-surface" aria-labelledby="intake-schedule-title">
           <h2 id="intake-schedule-title">Intake</h2>
-          {intake ? <>
-            <p className="admin-intake-state" data-accepting={intake.accepting || undefined}>{intakeStatus(intake)}</p>
-            <dl className="admin-schedule">
-              <div><dt>Opens</dt><dd><time dateTime={intake.opensAt}>{formatDate(intake.opensAt)}</time></dd></div>
-              <div><dt>Closes</dt><dd><time dateTime={intake.closesAt}>{formatDate(intake.closesAt)}</time></dd></div>
-            </dl>
-            <p className="admin-schedule-zone">Philippine time</p>
-          </> : <p role="status">Intake unavailable. Refresh overview to retry.</p>}
-          <Link href="/recruitment/admin/intake" className="admin-inline-link">Manage intake <Icon name="arrow" size={16} /></Link>
+          <p className="admin-intake-state" data-accepting>Applications can be submitted at any time.</p>
+          <Link href="/recruitment/admin/intake" className="admin-inline-link">View intake <Icon name="arrow" size={16} /></Link>
         </section>
 
         <section className="admin-surface" aria-labelledby="active-staff-title">

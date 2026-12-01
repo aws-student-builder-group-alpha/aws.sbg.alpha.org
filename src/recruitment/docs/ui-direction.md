@@ -1,3 +1,7 @@
+## Unrestricted submissions - 1 December 2026
+
+Review & submit does not show intake availability or a refresh control and does not disable submission based on the former schedule. Administrator intake pages describe the unrestricted submission policy instead of offering scheduling controls.
+
 ## Applicant application switcher - 21 November 2026
 
 The application portal uses one rounded white workspace with a pale lavender left sidebar and the selected receipt on the right. List the draft first, then submitted applications with status, role and reference. Highlight the active receipt with a lavender fill and inset violet edge; expose it with aria-current. Keep one Apply for another role action, or Continue draft while a draft is active. At 800px and below, place the switcher above the receipt as horizontally scrollable cards. Preserve keyboard focus, readable wrapping and reduced-motion behavior. Status, answers, notifications and withdrawal belong to the selected application. Unconfirmed withdrawal keeps switching disabled until reconciliation or exact retry.

@@ -24,8 +24,8 @@ export default function PrivacyPage() {
         <p>
           Recruitment processing consent is required to continue. Community
           updates are a separate, optional choice and do not affect your
-          application. You can review and edit your saved draft, then submit
-          during 1–30 November 2026, Philippine time. Submission locks your answers.
+          application. You can review and edit your saved draft before submitting.
+          Submission locks your answers.
           You can withdraw your application; withdrawal is final and does not
           allow another submission for this cycle. Assignment changes your public
           status to Under Review. An administrator can publish Accepted, Waitlisted,

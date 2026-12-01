@@ -31,11 +31,11 @@ const submit=(id,version=1,mutation=crypto.randomUUID())=>actor(id,async tx=>(aw
 const withdraw=(id,version=1,mutation=crypto.randomUUID())=>actor(id,async tx=>(await tx.query("select public.withdraw_applicant_application($1,$2) as value",[version,mutation])).rows[0].value);
 const state=id=>actor(id,async tx=>(await tx.query("select public.get_application_state() as value")).rows[0].value);
 const open=()=>db.exec("update public.recruitment_settings set opens_at=clock_timestamp()-interval '1 day',closes_at=clock_timestamp()+interval '1 day',intake_state='open'");
-test("official dates use Philippine midnight; drafts work before intake",async()=>{
+test("applications can be submitted before the former opening date",async()=>{
   const row=(await db.query("select opens_at,closes_at from public.recruitment_settings")).rows[0];
   assert.equal(new Date(row.opens_at).toISOString(),"2026-10-31T16:00:00.000Z");assert.equal(new Date(row.closes_at).toISOString(),"2026-11-30T16:00:00.000Z");
   const id=await identity();await save(id);await db.exec("update public.recruitment_settings set opens_at=clock_timestamp()+interval '1 day',closes_at=clock_timestamp()+interval '2 days'");
-  await assert.rejects(submit(id),e=>e.code==="PT423");assert.equal((await state(id)).application,null);
+  assert.equal((await state(id)).intake.accepting,true);assert.equal((await submit(id)).status,"Submitted");
 });
 test("submit snapshots acknowledged answers and consent once; retries survive close and withdrawal",async()=>{
   await open();const id=await identity(),input=validSubmission(),mutation=crypto.randomUUID();const draft=await save(id,input);
@@ -80,11 +80,11 @@ test("overlapping same-owner commands serialize to one application and one termi
   assert.equal(withdrawals[0].history.length,2);
   // PGlite serializes transactions; this is a logical overlap check, not multi-connection load evidence.
 });
-test("paused, closed, before-open and at-close submissions fail; draft saves still succeed",async()=>{
-  const id=await identity();await save(id);
-  for(const intake of ["paused","closed"]){await db.query("update public.recruitment_settings set intake_state=$1",[intake]);await assert.rejects(submit(id),e=>e.code==="PT423");}
-  await db.exec("update public.recruitment_settings set opens_at=clock_timestamp()-interval '1 day',closes_at=clock_timestamp(),intake_state='open'");await assert.rejects(submit(id),e=>e.code==="PT423");
-  await save(id,validSubmission(),1);await open();assert.equal((await submit(id,2)).status,"Submitted");
+test("former intake settings and deadline do not block submissions",async()=>{
+  for(const intake of ["open","paused","closed"]){
+    await db.query("update public.recruitment_settings set opens_at=clock_timestamp()-interval '2 days',closes_at=clock_timestamp()-interval '1 day',intake_state=$1",[intake]);
+    const id=await identity();await save(id);assert.equal((await state(id)).intake.accepting,true);assert.equal((await submit(id)).status,"Submitted");
+  }
 });
 test("anonymous, non-Google, unconfirmed, and current/former staff cannot use applicant commands",async()=>{
   await open();for(const id of [null,await identity("email"),await identity("google",false)])await assert.rejects(submit(id),e=>e.code==="42501");

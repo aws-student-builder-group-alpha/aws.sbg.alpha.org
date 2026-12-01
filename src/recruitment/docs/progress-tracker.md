@@ -1,3 +1,9 @@
+## Unrestricted submissions - 1 December 2026
+
+Implemented removal of the former intake schedule and state gates in the application interface and migration 20261201120000. Applicant eligibility, evidence, access and duplicate-role checks remain. The admin intake view describes the new policy; legacy settings and history are retained. Focused synthetic database tests passed for before-opening, past-deadline, paused and closed states. TypeScript and targeted ESLint passed. The recruitment test run passed 37 of 39 test files; the remaining backup and CI-runner suites passed on an unsandboxed rerun after subprocess restrictions caused sandbox failures. The migration was applied to the configured recruitment database and recorded in its ledger; read-only inspection verified the old submission gates are absent and validation remains. A real application submission and browser verification have not been performed.
+
+Reviewed project overview, architecture, code standards, AI workflow rules, progress tracker and UI direction. Overview, architecture, UI direction and this tracker record the changed policy; code standards and workflow require no change.
+
 ## Shared Opportunities-style mobile menus - 24 November 2026
 
 The main site and Recruitment share the Opportunities menu's navy surface, Geist typography and muted Alpha mark. Mobile guest menus omit the Login shortcut. Recruitment keeps Membership ID and signed-in actions available. The main homepage dock fits Explore open roles, Motion and Cookies in one row with 48px square preference controls.
