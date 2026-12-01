@@ -2,7 +2,9 @@
 
 Recovered the original white Membership ID workspace with account-only lookup, the branded preview, the download button and the portrait editor. Added a migration to issue missing IDs when an Accepted decision is published and to backfill current published acceptances without changing existing cards. The isolated decision database suite verified issuance, exact replay, preservation of revoked cards, and backfilling from the latest accepted decision with the Philippine date. The Chromium membership suite passed with synthetic accounts, private lookup, photo consent, save recovery, PNG download, and four viewport widths. Hosted migration and real-account checks remain outstanding.
 
-Reviewed all six context documents. Updated overview, architecture, UI direction and this tracker. The existing code standards and workflow still apply.
+The hosted migration rehearsal rolled back after identifying one eligible acceptance and preserving both existing cards. No hosted records changed. Publication, real-account sign-in and portrait download still need deployed verification.
+
+Reviewed all six context documents. Updated overview, architecture, UI direction and this tracker. The release documentation pass also updated the user guide and manual QA for automatic issuance and the restored editor. The existing code standards and workflow still apply.
 
 ## Homepage hiring login and accepted applicant guidance - 2 December 2026
 

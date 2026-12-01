@@ -45,6 +45,8 @@ Start the app with `npm run dev` from the repository root. Use **http://localhos
 
 Recruitment administration is at `/recruitment/admin`. The root `/admin` is the Skillbuilder workspace and uses its own access rules.
 
+**Login** on the Alpha homepage opens Recruitment's **My application** page. It does not sign you in to Skill Builders.
+
 Use the Google account approved for your role. Staff access is granted by an administrator, not selected during sign-in. Staff accounts, including former staff accounts, need a separate Google account if they also want to apply. When testing several roles, use separate browser profiles: tabs in one profile share the signed-in account.
 
 On phones, open the navigation menu to find your account links. On desktop, signed-in links are in the account dropdown. The direct links above work without finding a menu item first.
@@ -98,6 +100,8 @@ If **Save & exit** cannot confirm a save, it keeps you in the editor. Read the m
 6. In **Notifications**, click **Refresh** to check updates or **Mark as read** on an item. If staff has sent an interview scheduling link, click **Choose an interview schedule**.
 
 **Expected result:** Submitted answers, links, and enrollment proof are locked. You can apply once for each role across both tracks. A full role may still be selected; acceptance remains subject to capacity.
+
+After an **Accepted** outcome is published, use **View your Membership ID** in the receipt or on the homepage. Other drafts and submissions are still listed under **My application**.
 
 ### E. Withdraw only if you intend to leave the cycle
 
@@ -235,16 +239,9 @@ Tip: open **Filters**, choose **Unassigned**, **Awaiting recommendation**, or **
 
 ## System Admin: issue IDs and invite existing members
 
-### A. Issue an ID for an accepted applicant
+### A. Check an accepted applicant's ID
 
-1. In [Applications](http://localhost:3000/recruitment/admin/applications), open the applicant whose published status is **Accepted**.
-2. Scroll below **Applicant communication** to **Membership ID**.
-3. Click **Issue membership ID**.
-4. Check **Verified Google email**, **Member name**, **Position**, and **Date joined**. Enter **Private reason**.
-5. Click **Review and add member**. Check the browser confirmation, then click **OK**.
-6. Wait for **Membership saved. ID:** and share the [Membership ID page](http://localhost:3000/recruitment/membership) with the applicant.
-
-**Expected result:** The accepted applicant has an active ID record and can complete their card. Publishing acceptance alone does not issue the ID.
+Publishing **Accepted** issues an ID if the applicant has no membership record. The applicant opens **View your Membership ID** with the same Google account. Use **Membership ID** under **Review & decision** if you need to correct an accepted applicant's membership. A previous revocation is not reversed automatically.
 
 ### B. Invite someone who is already an Alpha member
 
@@ -280,12 +277,12 @@ Tip: open **Filters**, choose **Unassigned**, **Awaiting recommendation**, or **
 
 ### B. Complete and download the card
 
-1. On **Membership ID**, find **Card details** and open **Complete your card**. If a portrait already exists, click **Edit card details** instead.
-2. Check or update **Full name**.
-3. Use **Portrait** to select a JPG or PNG up to **2 MB**. A portrait is required before the first download.
+1. On **Membership ID**, find **Complete your card** or **Edit your card** next to the preview. On phones, the form appears below the preview.
+2. Check or update **Your full name**.
+3. Use **ID photo** to select a JPG or PNG up to **2 MB**. A portrait is required before the first download.
 4. Check **I agree to use this photo on my Alpha membership ID.**
-5. Click **Save details** and wait for confirmation and the rendered preview.
-6. Click **Download ID** when enabled.
+5. Click **Save card details** and wait for confirmation and the rendered preview.
+6. Click **Download membership ID** when enabled.
 
 **Expected result:** A PNG downloads with the same card shown in the preview. Position and joining date must be corrected by a System Admin. **Find ID** only looks up IDs linked to your own account.
 
@@ -296,7 +293,7 @@ Tip: open **Filters**, choose **Unassigned**, **Awaiting recommendation**, or **
 | Draft | Continue editing and submit when intake accepts submissions. |
 | Submitted | The application was acknowledged; wait for assignment. |
 | Under Review | A reviewer is assigned. Check notifications for any staff instructions. |
-| Accepted | The administrator published acceptance. Wait for explicit membership issuance if applicable. |
+| Accepted | The administrator published acceptance. Choose **View your Membership ID** in your receipt. |
 | Waitlisted | The administrator published a waitlist outcome. Promotion is not automatic. |
 | Not Selected | The administrator published non-selection. |
 | Withdrawn | The applicant permanently withdrew from this role; other roles remain available. |
