@@ -56,6 +56,18 @@ Removed the visible Available Roles title and aggregate opportunity total from t
 
 Updated the existing applicant browser fixture's accessible heading expectation and kept the unit fixture able to render the added mascot import. Tests, lint, build and browser verification were not run in this turn. Reviewed project overview, architecture, code standards, AI workflow rules, UI direction and this tracker. Updated overview and UI direction; existing application routing/access rules and coding/workflow guidance cover the implementation. Updated the applicant guide and manual walkthrough labels.
 
+## Homepage mascot jump from the loader - 21 November 2026
+
+The homepage wolf launches from the loading sticker during the wipe and lands in the hero orbit with a small bounce. A short script starts the jump before hydration and reuses the existing SVG. The loader still releases at 1.85 seconds.
+
+Chromium on the production build verified takeoff and landing alignment at 320, 390, and 1440 pixels, replay on refresh, interruption by scrolling, delayed hydration, reduced motion, and section entry links. The shared loader browser suite, focused Node tests, lint, and production build passed. Reviewed the six context documents and updated UI direction and this tracker. The existing application and access contracts cover the shared loader.
+
+## Consistent chapter links across site headers - 21 November 2026
+
+The Recruitment desktop header now uses the same six chapter links as the main site and both mobile menus. Updated the applicant browser fixture to assert the shared labels and destinations alongside the existing account actions.
+
+Local Chromium verified the link order, destinations, and desktop fit on nine routes and opened both mobile menus. Targeted lint and the section-navigation test passed. Reviewed project overview, architecture, code standards, AI workflow rules, UI direction, and this tracker. Updated the shared navbar direction. Application and access rules retain their existing contracts.
+
 ## Recruitment workspace and landing navigation merge - 21 November 2026
 
 Merged the incoming staff workspace refinements and native mobile dialog with the local landing and application changes. The homepage keeps the approved six mobile links and hides the community dock while the dialog is open. Recruitment keeps its account links and shared application resume banner.
