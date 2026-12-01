@@ -94,7 +94,7 @@
 .alpha-app .application-workbench .application-role-choice .button-orange{background:#ffb13e;border-color:#eda12e;color:#211c28;box-shadow:none}
 .alpha-app .application-workbench .application-role-choice .button-secondary{background:#fff;border-color:#c7bdd2;color:#493b5b}
 .alpha-app .application-workbench .process-form-section{gap:24px}
-.alpha-app .application-workbench .process-certification{padding-top:20px;border-top:1px solid var(--process-rule)}
+.alpha-app .application-workbench .process-certification{margin-top:16px;padding-top:20px;border-top:1px solid var(--process-rule)}
 .alpha-app .application-workbench .process-fields{gap:24px}
 .alpha-app .application-workbench .process-field-pair{gap:24px}
 .alpha-app .application-workbench .process-group{gap:24px;margin:12px 0 0;padding-top:8px;border-top:0}
