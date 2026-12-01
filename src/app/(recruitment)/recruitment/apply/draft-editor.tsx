@@ -438,10 +438,10 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
                       </Field>
                     </div>
                   </section>
-                  {app.track === "CORE_TEAM" && app.profile.enrolled && app.profile.year && app.profile.programLevel && !isCoreEligible(app.profile) && (
-                    <div className="process-eligibility">
-                      <p className="field-hint">Core Team is for current first- and second-year undergraduates. Committee welcomes all enrolled university year levels.</p><button className="text-button" type="button" onClick={() => { setPath("COMMITTEE"); }}>Switch to Committee and keep my details<Icon name="arrow" size={15} /></button>
-                    </div>
+                  {app.track === "CORE_TEAM" && app.profile.year && (!["1", "2"].includes(app.profile.year) || app.profile.programLevel && app.profile.programLevel !== "undergraduate") && (
+                    <Callout tone="warning" title="Core Team eligibility" role="status" actions={<button className="text-button" type="button" onClick={() => { setPath("COMMITTEE"); }}>Switch to Committee and keep my details<Icon name="arrow" size={15} /></button>}>
+                      <p>Core Team is for current first- and second-year undergraduates. Committee welcomes all enrolled university year levels.</p>
+                    </Callout>
                   )}
                   <div>
                     <label className="checkbox-row">
