@@ -29,6 +29,7 @@ function opportunityName(id: string) {
   return opportunity ? opportunityLabel(opportunity) : "Opportunity unavailable";
 }
 function reviewCue(item: EvaluationList["items"][number]) {
+  if (item.assignedCount !== undefined) return item.assignedCount ? `${item.reviewedCount ?? 0} of ${item.assignedCount} recommendations received` : "Not assigned";
   if (item.recommendation) return `Recommended: ${item.recommendation}`;
   return item.assignment ? "Recommendation needed" : "Not assigned";
 }
@@ -57,8 +58,8 @@ function AdminApplicationTable({ items, selected, onSelect }: {
         </button></td>
         <td>{opportunity}</td>
         <td><StatusBadge status={item.status} /></td>
-        <td>{item.assignment?.evaluator.email || "Not assigned"}</td>
-        <td>{item.recommendation || (item.assignment ? "Recommendation needed" : "No recommendation")}</td>
+        <td>{item.assignedCount !== undefined ? item.assignedCount ? `${item.assignedCount} assigned` : "Not assigned" : item.assignment?.evaluator.email || "Not assigned"}</td>
+        <td>{item.assignedCount !== undefined ? reviewCue(item) : item.recommendation || (item.assignment ? "Recommendation needed" : "No recommendation")}</td>
       </tr>;
     })}</tbody>
   </table>;
@@ -113,13 +114,13 @@ function ReviewHistory({ accountId, applicationId, administrator, onDenied }: { 
     <h3 id="review-history-heading">{administrator ? "Private evaluation history" : "Previous reviews"}</h3>
     <p className="muted">{administrator ? "Assignment changes and recommendation revisions. Private to authorized staff." : "Earlier evaluators' latest saved reviews are read-only. Your current assignment needs its own recommendation."}</p>
     {error ? <Callout tone="error" title="Something needs attention" role="alert">{error} <button className="text-button" type="button" onClick={() => { setBusy(true); setReload(n => n + 1); }}>Retry history</button></Callout> : busy && !page.items.length ? <ListSkeleton label="Loading history..." /> : !page.items.length ? <EmptyState compact heading="h4" icon="clock" title="No earlier reviews or changes are recorded." description={administrator ? "Assignment changes and recommendation revisions will appear here." : "Saved reviews from earlier evaluators will appear here."} /> : <ol className="staff-history-list record-events">{page.items.map(event => <li key={event.kind + event.id}>
-      <div className="record-event-title">{event.recommendation ? <StatusBadge status={event.recommendation} /> : <strong>{event.kind === "assignment" ? "Evaluator assigned" : "Recommendation saved"}</strong>}
+      <div className="record-event-title">{event.recommendation ? <StatusBadge status={event.recommendation} /> : <strong>{event.kind === "assignment" ? "Evaluator assigned" : event.kind === "removal" ? "Evaluator removed" : "Recommendation saved"}</strong>}
         <time dateTime={event.createdAt}>{formatDate(event.createdAt)} Philippine time</time>
       </div>
       <p className="record-event-meta">{event.evaluator.email}{event.kind === "review" && <span>Review revision {event.reviewVersion}</span>}</p>
       {event.notes && <p className="evaluation-note">{event.notes}</p>}
       {event.reason && <p>Reason: {event.reason}</p>}
-      {administrator && event.kind === "assignment" && <p className="muted">Changed by {event.actor.email}</p>}
+      {administrator && event.kind !== "review" && <p className="muted">Changed by {event.actor.email}</p>}
     </li>)}</ol>}
     {!error && page.nextOffset !== null && <button className="button button-secondary" disabled={busy} type="button" onClick={async () => {
       if (request.current || page.nextOffset === null) return;
@@ -136,16 +137,18 @@ function ReviewHistory({ accountId, applicationId, administrator, onDenied }: { 
 function EvaluationPanel({ accountId, applicationId, evaluators, onChanged, onNext, redesign = false }: { accountId: string; applicationId: string; evaluators: EvaluationPerson[]; onChanged: () => void; onNext?: () => void; redesign?: boolean }) {
   const [state, dispatch] = useReducer(evaluationEditorReducer, initialEvaluationEditor);
   const [decisionPending, setDecisionPending] = useState(false);
+  const [adminReview, setAdminReview] = useState(false);
+  const [removalReason, setRemovalReason] = useState("");
+  const [removeId, setRemoveId] = useState("");
   const roleVerified = useVerifiedAccess();
   const readRequest = useRef<AbortController | null>(null), commandRequest = useRef<AbortController | null>(null);
   const active = useRef(true), heading = useRef<HTMLHeadingElement>(null);
   const validation = useInlineValidation(() => {
     const errors: Record<string, string> = {};
     const detail = state.detail;
-    if (detail?.role === "administrator") {
+    if (detail?.role === "administrator" && !adminReview) {
       if (!state.evaluatorId) errors["evaluation-person"] = "Choose an active evaluator.";
-      if (detail.assignment && detail.assignment.evaluator.id !== state.evaluatorId && !state.reason.trim()) errors["assignment-reason"] = "Give a reason for switching evaluators.";
-      else if (evaluationTextLength(state.reason) > 500) errors["assignment-reason"] = "Keep the assignment reason within 500 characters.";
+      if (evaluationTextLength(state.reason) > 500) errors["assignment-reason"] = "Keep the assignment reason within 500 characters.";
     } else {
       if (!isRecommendation(state.recommendation)) errors["evaluation-recommendation"] = "Choose a recommendation.";
       if (evaluationTextLength(state.notes) > 5000) errors["evaluation-notes"] = "Keep private notes within 5,000 characters.";
@@ -184,6 +187,7 @@ function EvaluationPanel({ accountId, applicationId, evaluators, onChanged, onNe
     if (result.ok) {
       dispatch({ type: "saved", command: request, receipt: result.data, evaluator: request.action === "assign" ? evaluators.find(e => e.id === request.evaluatorId) ?? state.detail?.assignment?.evaluator : undefined });
       requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+      if (request.action === "remove") setRemoveId("");
       onChanged(); void load();
     } else {
       dispatch({ type: "failure", failure: result, command: true });
@@ -194,11 +198,12 @@ function EvaluationPanel({ accountId, applicationId, evaluators, onChanged, onNe
     const detail = state.detail;
     if (!detail || !state.verified || state.busy || state.pending || state.conflict) return;
     if (!validation.check()) return;
-    if (detail.role === "administrator") {
+    if (detail.role === "administrator" && !adminReview) {
       dispatch({ type: "confirm", command: { action: "assign", applicationId, evaluatorId: state.evaluatorId, expectedApplicationVersion: detail.application.version, expectedAssignmentId: detail.assignment?.id ?? null, reason: state.reason.trim(), mutationId: crypto.randomUUID() } });
     } else {
-      if (!detail.assignment || !isRecommendation(state.recommendation)) { dispatch({ type: "notice", notice: "Reload application details to check the current assignment." }); return; }
-      void send({ action: "save_review", applicationId, assignmentId: detail.assignment.id, expectedVersion: state.baseReviewVersion, recommendation: state.recommendation, notes: state.notes, mutationId: crypto.randomUUID() });
+      const ownAssignment = detail.role === "administrator" ? detail.myAssignment : detail.assignment;
+      if (!ownAssignment || !isRecommendation(state.recommendation)) { dispatch({ type: "notice", notice: "Reload application details to check the current assignment." }); return; }
+      void send({ action: "save_review", applicationId, assignmentId: ownAssignment.id, expectedVersion: state.baseReviewVersion, recommendation: state.recommendation, notes: state.notes, mutationId: crypto.randomUUID() });
     }
   }
   function reload() {
@@ -209,7 +214,7 @@ function EvaluationPanel({ accountId, applicationId, evaluators, onChanged, onNe
   const adminRecord = redesign && detail?.role === "administrator";
   const outreach = detail && <ApplicantOutreach key={`${detail.application.id}:${detail.application.version}`}
     accountId={accountId} application={detail.application} administrator={detail.role === "administrator"} verified={state.verified && roleVerified} embedded={redesign} />;
-  const availableEvaluators = detail ? evaluators.filter(person => person.email.toLowerCase() !== detail.application.email.toLowerCase()) : evaluators;
+  const availableEvaluators = detail ? evaluators.filter(person => person.email.toLowerCase() !== detail.application.email.toLowerCase() && !detail.assignments?.some(item => item.assignment.evaluator.id === person.id)) : evaluators;
   const confirmation = state.confirmation;
   const confirmedEvaluatorId = confirmation?.action === "assign" ? confirmation.evaluatorId : "";
   const summary = useRef<HTMLElement>(null);
@@ -227,7 +232,7 @@ function EvaluationPanel({ accountId, applicationId, evaluators, onChanged, onNe
   }, [applicationId, detail, redesign, state.verified]);
   if (state.loading) return <DetailSkeleton />;
   if (state.blocked) return <section className="panel"><h2>Assignment unavailable</h2><Callout tone="error" title="Something needs attention" role="alert">{state.notice}</Callout><div className="inline-actions"><button className="button button-secondary" type="button" onClick={onChanged}>Reload applications</button><button className="text-button" type="button" onClick={() => void load(true)}>Check application access</button></div></section>;
-  return <section className="evaluation-detail" data-unsaved={state.dirty || !!state.pending} data-command-pending={!!state.pending}>
+  return <section className="evaluation-detail" data-unsaved={state.dirty || !!state.pending || !!removeId} data-command-pending={!!state.pending}>
     {state.notice && !confirmation && <Callout><p role="status">{state.notice}</p></Callout>}
     {!state.verified && <Callout tone="warning"><p role="alert">Application access could not be verified. Details are hidden until the check succeeds.</p><button type="button" className="button button-secondary" onClick={() => void load()}>Retry application access</button></Callout>}
     <div hidden={!state.verified} inert={!state.verified || undefined}>
@@ -254,30 +259,34 @@ function EvaluationPanel({ accountId, applicationId, evaluators, onChanged, onNe
           controls={<div className="record-review-group"><section className="panel record-card evaluation-controls" aria-labelledby="evaluation-controls-heading">
             <h2 id="evaluation-controls-heading">{detail.role === "administrator" ? "Evaluator assignment" : "Your recommendation"}</h2>
             {!detail.canEdit && <p>{detail.application.status === "Withdrawn" ? "This application is withdrawn and read-only." : "An outcome is published. Evaluator assignments and recommendations are read-only."}</p>}
-            {detail.assignment ? <p>Assigned to <strong>{detail.assignment.evaluator.email}</strong></p> : <p>No evaluator is assigned.</p>}
-            {detail.role === "administrator" && !availableEvaluators.length && detail.canEdit && <p>No active evaluators are available. <Link href="/recruitment/admin">Manage staff access</Link> to add an evaluator after their first sign-in.</p>}
+            {detail.role === "administrator" ? <>
+              <h3>Assigned reviewers</h3>
+              {detail.assignments?.length ? <ul>{detail.assignments.map(item => <li key={item.assignment.id}><strong>{item.assignment.evaluator.email}</strong>: {item.review ? `${item.review.recommendation} (saved)` : "Recommendation needed"}{item.review?.notes && <p className="evaluation-note">{item.review.notes}</p>}{detail.canEdit && <button type="button" className="text-button" disabled={frozen || state.dirty} onClick={() => { setRemoveId(item.assignment.id); setRemovalReason(""); }}>Remove reviewer</button>}</li>)}</ul> : <p>No evaluator is assigned.</p>}
+              {detail.myAssignment && detail.canEdit && <div className="inline-actions"><button type="button" className="button button-secondary" disabled={frozen} onClick={() => { if (!state.dirty || window.confirm("Discard your unsaved changes?")) { setAdminReview(!adminReview); void load(true); } }}>{adminReview ? "Assign another reviewer" : "Write your recommendation"}</button></div>}
+            </> : detail.assignment ? <p>Assigned to <strong>{detail.assignment.evaluator.email}</strong></p> : <p>No evaluator is assigned.</p>}
+            {detail.role === "administrator" && !adminReview && !availableEvaluators.length && detail.canEdit && <p>No active evaluators are available. <Link href="/recruitment/admin">Manage staff access</Link> to add an evaluator after their first sign-in.</p>}
             {detail.canEdit && <form {...validation.props} onSubmit={event => { event.preventDefault(); prepare(); }}>
-              <fieldset className="application-fields" disabled={frozen || detail.role === "administrator" && !availableEvaluators.length}>
-                {detail.role === "administrator" ? <>
+              <fieldset className="application-fields" disabled={frozen || detail.role === "administrator" && !adminReview && !availableEvaluators.length}>
+                {detail.role === "administrator" && !adminReview ? <>
                   <div className="field"><label htmlFor="evaluation-person">Evaluator</label><select id="evaluation-person" {...validation.field("evaluation-person")} value={state.evaluatorId} onChange={e => dispatch({ type: "edit", field: "evaluatorId", value: e.target.value })} required>
                     <option value="">Choose an active evaluator</option>
-                    {detail.assignment && !availableEvaluators.some(e => e.id === detail.assignment?.evaluator.id) && <option value={detail.assignment.evaluator.id} disabled>{detail.assignment.evaluator.email} (inactive)</option>}
+
                     {availableEvaluators.map(person => <option key={person.id} value={person.id}>{person.email}</option>)}
                   </select>{validation.errors["evaluation-person"] && <FieldError id="evaluation-person-error">{validation.errors["evaluation-person"]}</FieldError>}</div>
-                  <div className="field"><label htmlFor="assignment-reason">{detail.assignment && state.evaluatorId !== detail.assignment.evaluator.id ? "Reason for reassignment (required)" : "Assignment reason (optional)"}</label><textarea id="assignment-reason" {...validation.field("assignment-reason", "assignment-reason-help")} rows={3} value={state.reason} onChange={e => dispatch({ type: "edit", field: "reason", value: e.target.value })} required={!!detail.assignment && state.evaluatorId !== detail.assignment.evaluator.id} /><p id="assignment-reason-help" className="muted">Private to administrators. {evaluationTextLength(state.reason)} / 500 characters.</p>{validation.errors["assignment-reason"] && <FieldError id="assignment-reason-error">{validation.errors["assignment-reason"]}</FieldError>}</div>
+                  <div className="field"><label htmlFor="assignment-reason">Assignment reason (optional)</label><textarea id="assignment-reason" {...validation.field("assignment-reason", "assignment-reason-help")} rows={3} value={state.reason} onChange={e => dispatch({ type: "edit", field: "reason", value: e.target.value })} /><p id="assignment-reason-help" className="muted">Private to administrators. {evaluationTextLength(state.reason)} / 500 characters.</p>{validation.errors["assignment-reason"] && <FieldError id="assignment-reason-error">{validation.errors["assignment-reason"]}</FieldError>}</div>
                 </> : <>
                   <div className="field"><label htmlFor="evaluation-recommendation">Recommendation</label><select id="evaluation-recommendation" {...validation.field("evaluation-recommendation")} value={state.recommendation} onChange={e => dispatch({ type: "edit", field: "recommendation", value: e.target.value })} required><option value="">Choose a recommendation</option>{recommendations.map(value => <option key={value}>{value}</option>)}</select>{validation.errors["evaluation-recommendation"] && <FieldError id="evaluation-recommendation-error">{validation.errors["evaluation-recommendation"]}</FieldError>}</div>
                   <div className="field"><label htmlFor="evaluation-notes">Private notes (optional)</label><textarea id="evaluation-notes" {...validation.field("evaluation-notes", "evaluation-notes-help")} rows={7} value={state.notes} onChange={e => dispatch({ type: "edit", field: "notes", value: e.target.value })} /><p id="evaluation-notes-help" className="muted">{evaluationTextLength(state.notes)} / 5,000 characters. Visible to administrators and future assigned evaluators.</p>{validation.errors["evaluation-notes"] && <FieldError id="evaluation-notes-error">{validation.errors["evaluation-notes"]}</FieldError>}</div>
                   <p className="muted">Saving does not publish an outcome.</p>
                 </>}
-                <button className="button button-orange" type="submit">{state.busy ? "Saving..." : detail.role === "administrator" ? "Review evaluator assignment" : "Save recommendation"}</button>
+                <button className="button button-orange" type="submit">{state.busy ? "Saving..." : detail.role === "administrator" && !adminReview ? "Review evaluator assignment" : "Save recommendation"}</button>
               </fieldset>
             </form>}
             {state.dirty && !state.pending && <p role="status">Unsaved changes</p>}
             {state.conflict && <Callout tone="error" title="Something needs attention" role="alert">Reload the latest details before saving. Your local changes are still here.</Callout>}
             {state.pending && !state.confirmation && <div className="inline-actions"><button className="button button-orange" type="button" disabled={state.busy} onClick={() => { if (state.pending) void send(state.pending); }}>{state.busy ? "Saving..." : "Retry same recommendation"}</button><button className="text-button" type="button" disabled={state.busy} onClick={() => void load()}>Check latest details</button></div>}
           </section>
-          {detail.review && <section className="panel record-card saved-recommendation">
+          {detail.role === "evaluator" && detail.review && <section className="panel record-card saved-recommendation">
             <div className="record-event-title"><h3>Saved recommendation</h3><StatusBadge status={detail.review.recommendation} /></div>
             <p className="record-event-meta">Review revision {detail.review.version}<span>Saved <time dateTime={detail.review.updatedAt}>{formatDate(detail.review.updatedAt)}</time>, Philippine time</span></p>
             <p className="evaluation-note">{detail.review.notes || "No private notes."}</p>
@@ -285,7 +294,7 @@ function EvaluationPanel({ accountId, applicationId, evaluators, onChanged, onNe
           </section>}
           </div>}
           decision={detail.role === "administrator" && <><DecisionPanel accountId={accountId} applicationId={applicationId} applicantName={detail.application.data.profile.fullName} reference={detail.application.reference}
-          revision={`${detail.application.version}:${detail.assignment?.id ?? "none"}:${detail.review?.version ?? 0}`} editorBusy={state.dirty || state.busy || !!state.pending || !!state.confirmation}
+          revision={`${detail.application.version}:${JSON.stringify(detail.assignments ?? [])}`} editorBusy={state.dirty || state.busy || !!state.pending || !!state.confirmation || !!removeId}
           onPublished={published} onDenied={decisionDenied} showHistory={!redesign} onPendingChange={setDecisionPending} />
           {adminRecord && detail.application.status === "Accepted" && <ApplicantMembershipTools key={detail.application.version} accountId={accountId} application={detail.application} />}
           </>}
@@ -294,9 +303,15 @@ function EvaluationPanel({ accountId, applicationId, evaluators, onChanged, onNe
         {!redesign && outreach}
       </>}
     </div>
+    {removeId && state.verified && detail && <Modal title="Remove reviewer" dismissible={!state.busy && !state.pending} onClose={() => setRemoveId("")}><div className="modal-body">
+      <p>Remove {detail.assignments?.find(item => item.assignment.id === removeId)?.assignment.evaluator.email}? Their saved recommendation and history will be preserved.</p>
+      <div className="field"><label htmlFor="remove-reason">Reason for removal</label><textarea id="remove-reason" disabled={state.busy || !!state.pending} value={removalReason} onChange={event => setRemovalReason(event.target.value)} maxLength={500} /></div>
+      {state.notice && <Callout tone="error" title="Something needs attention" role="alert">{state.notice}</Callout>}
+      <div className="modal-actions"><button className="button button-secondary" type="button" disabled={state.busy || !!state.pending} onClick={() => setRemoveId("")}>Cancel</button><button className="button button-orange" type="button" disabled={state.busy || state.conflict || !removalReason.trim()} onClick={() => void send(state.pending ?? {action:"remove", applicationId, assignmentId:removeId, expectedApplicationVersion:detail.application.version, reason:removalReason.trim(), mutationId:crypto.randomUUID()})}>{state.busy ? "Removing..." : state.pending ? "Retry removal" : "Remove reviewer"}</button>{state.conflict && <button className="text-button" type="button" disabled={state.busy} onClick={() => { setRemoveId(""); void load(true); }}>Reload latest details</button>}</div>
+    </div></Modal>}
     {confirmation && state.verified && <Modal title="Confirm evaluator assignment" dismissible={!state.busy && !state.pending} onClose={() => dispatch({ type: "confirm", command: null })}><div className="modal-body" aria-busy={state.busy}>
       <p>Assign {detail?.application.reference} to {evaluators.find(e => e.id === confirmedEvaluatorId)?.email ?? detail?.assignment?.evaluator.email}?</p>
-      <p>Changing evaluators preserves previous reviews and requires a fresh recommendation. The new evaluator can read earlier saved recommendations and notes.</p>
+      <p>Each assigned reviewer must save a recommendation before a decision can be published.</p>
       {confirmation.action === "assign" && confirmation.reason && <p>Reason: {confirmation.reason}</p>}
       {state.notice && <Callout tone="error" title="Something needs attention" role="alert">{state.notice}</Callout>}
       <div className="modal-actions"><button className="button button-secondary" type="button" disabled={state.busy || !!state.pending} onClick={() => dispatch({ type: "confirm", command: null })}>Back</button>

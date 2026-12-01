@@ -8,11 +8,11 @@ import { isUuid } from "./staff.ts";
 export type DecisionState = {
   applicationId: string; applicationVersion: number; status: ApplicationStatus;
   assignmentId: string | null; assignmentGeneration: number; reviewVersion: number; recommendation: Recommendation | null;
-  capacity: number; accepted: number; canPublish: boolean; canAmend: boolean;
+  reviewSet?: string; assignedCount?: number; reviewedCount?: number; capacity: number; accepted: number; canPublish: boolean; canAmend: boolean;
 };
 export type DecisionCommand = {
   action: "publish" | "amend"; applicationId: string; assignmentId: string;
-  expectedApplicationVersion: number; expectedReviewVersion: number;
+  expectedApplicationVersion: number; expectedReviewVersion: number; expectedReviewSet?: string;
   outcome: Recommendation; reason: string; mutationId: string;
 };
 export type DecisionReceipt = { applicationId: string; applicationVersion: number; status: Recommendation; updatedAt: string };
@@ -29,10 +29,10 @@ export const decisionAccessLost = (code: DecisionFailure["code"]) => ["AUTH_REQU
 export function isDecisionState(v: unknown): v is DecisionState {
   return record(v) && isUuid(v.applicationId) && integer(v.applicationVersion, 1) && applicationStatuses.includes(v.status as ApplicationStatus)
     && (v.assignmentId === null || isUuid(v.assignmentId)) && integer(v.assignmentGeneration) && integer(v.reviewVersion) && (v.recommendation === null || isRecommendation(v.recommendation))
-    && integer(v.capacity, 1) && integer(v.accepted) && typeof v.canPublish === "boolean" && typeof v.canAmend === "boolean";
+    && (v.reviewSet === undefined || typeof v.reviewSet === "string" && /^[a-f0-9]{64}$/.test(v.reviewSet)) && (v.assignedCount === undefined || integer(v.assignedCount)) && (v.reviewedCount === undefined || integer(v.reviewedCount)) && integer(v.capacity, 1) && integer(v.accepted) && typeof v.canPublish === "boolean" && typeof v.canAmend === "boolean";
 }
 export function isDecisionCommand(v: unknown): v is DecisionCommand {
-  return record(v) && Object.keys(v).sort().join(",") === "action,applicationId,assignmentId,expectedApplicationVersion,expectedReviewVersion,mutationId,outcome,reason"
+  return record(v) && ["action,applicationId,assignmentId,expectedApplicationVersion,expectedReviewVersion,mutationId,outcome,reason", "action,applicationId,assignmentId,expectedApplicationVersion,expectedReviewSet,expectedReviewVersion,mutationId,outcome,reason"].includes(Object.keys(v).sort().join(",")) && (v.expectedReviewSet === undefined || typeof v.expectedReviewSet === "string" && /^[a-f0-9]{64}$/.test(v.expectedReviewSet))
     && isUuid(v.applicationId) && isUuid(v.assignmentId) && isUuid(v.mutationId) && integer(v.expectedApplicationVersion, 1) && integer(v.expectedReviewVersion, 1)
     && isRecommendation(v.outcome) && typeof v.reason === "string" && evaluationTextLength(v.reason) <= 500
     && (v.action === "publish" && v.reason === "" || v.action === "amend" && v.reason.trim().length > 0);
@@ -51,5 +51,5 @@ export function isDecisionFailure(v: unknown): v is DecisionFailure {
 }
 export function acceptDecisionState(current: DecisionState | null, incoming: DecisionState): DecisionState {
   if (!current || current.applicationId !== incoming.applicationId) return incoming;
-  return incoming.applicationVersion < current.applicationVersion || incoming.assignmentGeneration < current.assignmentGeneration || incoming.applicationVersion === current.applicationVersion && incoming.reviewVersion < current.reviewVersion && incoming.assignmentId === current.assignmentId ? current : incoming;
+  return incoming.applicationVersion < current.applicationVersion || (!incoming.reviewSet && incoming.assignmentGeneration < current.assignmentGeneration) || incoming.applicationVersion === current.applicationVersion && incoming.reviewVersion < current.reviewVersion && incoming.assignmentId === current.assignmentId ? current : incoming;
 }

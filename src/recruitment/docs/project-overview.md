@@ -160,10 +160,10 @@ Each applicant can submit **one application per role across the sixteen opportun
 
 ## Evaluation and decisions
 
-- An administrator assigns one active evaluator; the application becomes **Under Review**. Initial assignment may include a reason; switching evaluators requires a private reason.
-- The evaluator explicitly saves **Accepted**, **Waitlisted** or **Not Selected**, with optional private notes up to 5,000 Unicode code points. There is no numerical scoring or second simultaneous evaluator.
-- Reassignment starts a fresh generation, including a return to an earlier evaluator. Only the current generation's saved review satisfies publication. The new evaluator can read each earlier assignment's latest saved review; full revisions and assignment reasons remain administrator-only.
-- An administrator independently chooses, confirms and publishes an outcome. There is no saved-proposal stage. A saved current recommendation is required and remains valid if its evaluator later loses staff access. Publication is independent of intake.
+- An administrator assigns one or more active evaluators or administrators; the application becomes **Under Review**. Assignments may include a reason; removal requires a private reason.
+- The evaluator explicitly saves **Accepted**, **Waitlisted** or **Not Selected**, with optional private notes up to 5,000 Unicode code points. Each reviewer saves a separate recommendation; there is no numerical scoring.
+- Reassignment starts a fresh generation, including a return to an earlier evaluator. Each current assignment needs its own saved review. The new evaluator can read each earlier assignment's latest saved review; full revisions and assignment reasons remain administrator-only.
+- An administrator independently chooses, confirms and publishes an outcome. There is no saved-proposal stage. A saved recommendation from every current assignee is required and remains valid if its evaluator later loses staff access. Publication is independent of intake.
 - Acceptance cannot exceed capacity. Publication freezes reviews/assignments. Active current evaluators retain read-only published access; withdrawal removes their access.
 - Amendments require a private reason, preserve history and recheck capacity without reopening evaluation. Accepted withdrawal or a change away from Accepted releases a place; nobody is promoted automatically.
 

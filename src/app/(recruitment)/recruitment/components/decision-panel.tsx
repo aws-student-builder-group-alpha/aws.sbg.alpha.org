@@ -102,7 +102,7 @@ export function DecisionPanel({ accountId, applicationId, applicantName, referen
     if (!data?.assignmentId || !state.verified || editorBusy || state.pending || state.busy || state.conflict || !data.canPublish && !data.canAmend) return;
     if (!validation.check() || !isRecommendation(state.outcome)) return;
     dispatch({ type: "confirm", command: { action: data.canAmend ? "amend" : "publish", applicationId, assignmentId: data.assignmentId,
-      expectedApplicationVersion: data.applicationVersion, expectedReviewVersion: data.reviewVersion, outcome: state.outcome,
+      expectedApplicationVersion: data.applicationVersion, expectedReviewVersion: data.reviewVersion, ...(data.reviewSet ? { expectedReviewSet: data.reviewSet } : {}), outcome: state.outcome,
       reason: data.canAmend ? state.reason.trim() : "", mutationId: crypto.randomUUID() } });
   }
   if (state.loading) return <section className="panel"><ListSkeleton label="Loading decision details..." /></section>;
@@ -117,11 +117,11 @@ export function DecisionPanel({ accountId, applicationId, applicantName, referen
       {data && <>
         <dl className="record-decision-summary">
           <div><dt>Current outcome</dt><dd><StatusBadge status={data.status} /></dd></div>
-          <div><dt>Saved recommendation</dt><dd>{data.recommendation ? <StatusBadge status={data.recommendation} /> : "Not saved"}</dd></div>
+          <div><dt>Recommendations received</dt><dd>{data.reviewedCount ?? (data.recommendation ? 1 : 0)} of {data.assignedCount ?? (data.assignmentId ? 1 : 0)}</dd></div>
           <div><dt>Opportunity capacity</dt><dd><strong>{data.accepted} / {data.capacity} accepted places filled</strong></dd></div>
         </dl>
         <button type="button" className="text-button" disabled={state.busy} onClick={reload}>Reload decision details</button>
-        {!data.canPublish && !data.canAmend && <p>{data.status === "Withdrawn" ? "This application is withdrawn. Further decisions are unavailable." : "Publication requires a saved recommendation from the current assigned evaluator."}</p>}
+        {!data.canPublish && !data.canAmend && <p>{data.status === "Withdrawn" ? "This application is withdrawn. Further decisions are unavailable." : "Publication requires a saved recommendation from every assigned evaluator."}</p>}
         {(data.canPublish || data.canAmend) && <form {...validation.props} onSubmit={event => { event.preventDefault(); prepare(); }}>
           <fieldset className="application-fields" disabled={frozen}>
             <div className="field"><label htmlFor="decision-outcome">{data.canAmend ? "New outcome" : "Outcome to publish"}</label><select id="decision-outcome" {...validation.field("decision-outcome")} value={state.outcome} onChange={event => dispatch({ type: "edit", field: "outcome", value: event.target.value })} required><option value="">Choose an outcome</option>{recommendations.filter(value => !data.canAmend || value !== data.status).map(value => <option key={value}>{value}</option>)}</select>{validation.errors["decision-outcome"] && <FieldError id="decision-outcome-error">{validation.errors["decision-outcome"]}</FieldError>}</div>

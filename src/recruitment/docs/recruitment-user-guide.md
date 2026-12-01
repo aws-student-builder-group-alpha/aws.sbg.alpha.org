@@ -152,10 +152,10 @@ Administrator pages use the navy sidebar instead of the website top navbar. Open
 4. Open the **Application** tab to read the submission.
 5. Click **Review & decision**.
 6. Under **Evaluator assignment**, choose an active account from **Evaluator**.
-7. Add an assignment reason if useful. A reason is required when changing an existing evaluator.
+7. Add an assignment reason if useful.
 8. Click **Review evaluator assignment**, check the confirmation, then **Confirm assignment**.
 
-**Expected result:** The applicant becomes **Under Review** and appears in the chosen evaluator's workspace. Only one evaluator is assigned at a time. Reassignment requires a fresh saved recommendation from the new assignment.
+**Expected result:** The applicant becomes **Under Review** and appears in the chosen evaluator's workspace. Repeat these steps to assign additional evaluators or an active System Admin. To remove a reviewer, choose **Remove reviewer** and provide a reason; their earlier reviews remain in the private history. An assigned System Admin can choose **Write your recommendation** and save their own review.
 
 Tip: open **Filters**, choose **Unassigned**, **Awaiting recommendation**, or **Ready for decision**, then click **Apply filters**. Click **Back to applications** to return from an open administrator record on a narrow screen.
 
@@ -181,12 +181,12 @@ Tip: open **Filters**, choose **Unassigned**, **Awaiting recommendation**, or **
 1. Open [Applications](http://localhost:3000/recruitment/admin/applications).
 2. Find and click the applicant. To narrow the queue to ready records, open **Filters**, choose **Ready for decision**, then click **Apply filters**.
 3. Click **Review & decision**.
-4. Check the saved recommendation and the number of accepted places filled.
+4. Check each assigned reviewer’s recommendation and the number of accepted places filled.
 5. In **Outcome to publish**, select **Accepted**, **Waitlisted**, or **Not Selected**.
 6. Click **Review publication**.
 7. Check the applicant/reference and chosen result, then click **Publish outcome**.
 
-**Expected result:** The result appears in the applicant portal and status history. The administrator's outcome can differ from the recommendation. Acceptance cannot exceed the role's capacity. Publication requires a saved recommendation from the current assignment and makes assignments/recommendations read-only.
+**Expected result:** The result appears in the applicant portal and status history. The administrator's outcome can differ from the recommendation. Acceptance cannot exceed the role's capacity. Publication requires a saved recommendation from every current assignment and makes assignments/recommendations read-only.
 
 ### B. Amend a published outcome
 

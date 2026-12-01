@@ -255,7 +255,7 @@ TOTP enrollment supports QR and manual setup key, cancellation of an unverified 
 
 ### Assignments and recommendations
 
-`evaluation_assignments` stores one current numbered generation per application. Initial reasons are optional; reassignment reasons are private and bounded to 500 Unicode code points. Selecting the same evaluator preserves the current review; switching, even back to a previous evaluator, requires a fresh generation/recommendation. An applicant cannot evaluate their own application.
+`evaluation_assignments` stores numbered generations with at most one current assignment per reviewer and multiple current reviewers per application. Assignment reasons are optional; removal reasons are private and bounded to 500 Unicode code points. Removing and later reassigning a reviewer creates a fresh generation and recommendation. Active administrators may also be assigned and save their own recommendation. An applicant cannot evaluate their own application.
 
 `evaluation_reviews` stores current recommendations/notes and revisions; `evaluation_review_history` preserves earlier revisions; `evaluation_commands` stores actor-bound request hashes/narrow receipts. Notes are optional and bounded to 5,000 Unicode code points. All four tables deny direct client reads/writes; guarded RPCs shape access.
 
@@ -265,15 +265,15 @@ Assignment/review commands use the staff advisory lock, then applicant account, 
 
 ### Decisions and capacity
 
-`opportunity_capacities` stores the sixteen private catalog limits. Accepted occupancy is derived from current application statuses after locking the relevant capacity row; there is no mutable counter or automatic waitlist promotion. `decision_history` preserves actor, outcomes, private reason, application/assignment/exact review-history revision and time; `decision_commands` stores hash-bound narrow receipts. These tables have RLS and no direct client privileges.
+`opportunity_capacities` stores the sixteen private catalog limits. Accepted occupancy is derived from current application statuses after locking the relevant capacity row; there is no mutable counter or automatic waitlist promotion. `decision_history` preserves actor, outcomes, private reason, application/assignment/exact review-history revision and time; `decision_review_basis` preserves all current review revisions used for each decision; `decision_commands` stores hash-bound narrow receipts. These tables have RLS and no direct client privileges.
 
-Administrator/AAL2 decision RPCs require a saved review from the current assignment generation, but the administrator chooses the outcome independently. A current saved review remains valid after its evaluator loses access. Publication does not depend on intake. Lock authority, applicant account, application, assignment/review and capacity in the documented order; commit status, public history, private audit and receipt together. Withdrawal follows compatible account/application/capacity order.
+Administrator/AAL2 decision RPCs require a saved review from every current assignment generation and bind confirmation to the full set of reviewer revisions, but the administrator chooses the outcome independently. A current saved review remains valid after its evaluator loses access. Publication does not depend on intake. Lock authority, applicant account, application, assignment/review and capacity in the documented order; commit status, public history, private audit and receipt together. Withdrawal follows compatible account/application/capacity order.
 
 Publication freezes assignment/review editing. Amendments require a different outcome and private reason up to 500 Unicode code points, preserve review basis/history, revalidate capacity and never reopen evaluation. `CAPACITY_FULL` is explicit feedback. Applicants receive public outcomes/history without evaluator identities, notes, private reasons or audit data.
 
 ### Queue filters and counts
 
-`admin_application_queue` requires current administrator/AAL2, an empty search path and no anonymous execution. It exposes a deterministic 25-row page, matching total and six public-status counts from one materialized matching set. All applied status/track/opportunity/assignment/current-review filters and literal name/email/reference search affect every count. Drafts are excluded; default status includes Withdrawn. Assigned includes inactive current assignment records; Saved requires a review in the current generation only.
+`admin_application_queue` requires current administrator/AAL2, an empty search path and no anonymous execution. It exposes a deterministic 25-row page, matching total and six public-status counts from one materialized matching set. All applied status/track/opportunity/assignment/current-review filters and literal name/email/reference search affect every count. Drafts are excluded; default status includes Withdrawn. Assigned includes inactive current assignment records; Saved requires a review from every current assignment.
 
 Non-list modes reject filter keys; evaluators retain assigned-only search without administrator filters/counts. Validate bounded search/offsets and compatible track/opportunity. Draft UI filters are distinct from applied filters. Apply/Clear resets page/selection only after dirty-edit confirmation; uncertain commands block navigation/filter changes. Failed reads hide stale counts/results and obsolete responses cannot replace newer queries. Counts are request-time snapshots, not subscriptions; filters remain in memory.
 

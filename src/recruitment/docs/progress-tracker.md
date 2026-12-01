@@ -1798,3 +1798,8 @@ Added root-anchored ignore rules for `.agents/`, `.aider-desk/` and `skills-lock
 Reviewed project overview, architecture, code standards, AI workflow rules, progress tracker and UI direction. Only this tracker needs a documentation update because application scope, architecture, UI and existing tooling/verification conventions are unchanged. No application tests were repeated for this ignore/documentation-only change. The final Next.js feedback review retained no qualifying candidate. Changes remain local and uncommitted/unpushed; no tools were deleted and no application, dependency or hosted state changed.
 
 Documentation validation passed for eleven Markdown files, 99 local links, 33 anchors, both JSON examples and UTF-8/H1/fence/whitespace structure. Git whitespace and final two-file scope checks passed.
+
+
+## Multiple reviewers and administrator recommendations (local implementation)
+
+Applications can have multiple concurrent assigned reviewers, including administrators. Each current assignee must save a recommendation before publication. Decision confirmation binds the full set of assignments and review revisions; removal requires a private reason and preserves historical reviews. Queue filters count an application once and mark it ready only when all current reviews are saved. Local synthetic database checks do not establish hosted deployment or real-provider verification.

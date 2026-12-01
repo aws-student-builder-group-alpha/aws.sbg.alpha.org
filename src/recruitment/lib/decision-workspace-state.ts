@@ -21,7 +21,7 @@ export function decisionEditorReducer(state: DecisionEditor, action: Action): De
     if (state.blocked && !action.discard) return state;
     const data = acceptDecisionState(state.data, action.data);
     const reset = !state.data || action.discard || data.status === "Withdrawn" || !state.dirty && !state.pending && !state.confirmation;
-    const changed = !!state.base && (data.applicationVersion !== state.base.applicationVersion || data.assignmentId !== state.base.assignmentId || data.reviewVersion !== state.base.reviewVersion);
+    const changed = !!state.base && (data.applicationVersion !== state.base.applicationVersion || data.assignmentId !== state.base.assignmentId || data.reviewVersion !== state.base.reviewVersion || data.reviewSet !== state.base.reviewSet);
     return { ...state, data, loading: false, verified: true, blocked: false,
       ...(reset ? { base: data, outcome: "" as const, reason: "", dirty: false, conflict: false, pending: null, confirmation: null } : { conflict: changed || state.conflict }),
       notice: action.discard ? "Latest decision details loaded." : state.notice };

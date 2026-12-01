@@ -21,8 +21,9 @@ export type EvaluationEditorAction =
   | { type: "notice"; notice: string }
   | { type: "decision"; receipt: DecisionReceipt };
 function fields(detail: EvaluationDetail) {
-  return { notes: detail.review?.notes ?? "", recommendation: detail.review?.recommendation ?? "" as const,
-    evaluatorId: detail.assignment?.evaluator.id ?? "", reason: "", baseReviewVersion: detail.review?.version ?? 0 };
+  const ownReview = detail.role === "administrator" ? detail.myReview : detail.review;
+  return { notes: ownReview?.notes ?? "", recommendation: ownReview?.recommendation ?? "" as const,
+    evaluatorId: "", reason: "", baseReviewVersion: ownReview?.version ?? 0 };
 }
 export function evaluationEditorReducer(state: EvaluationEditorState, action: EvaluationEditorAction): EvaluationEditorState {
   if (action.type === "decision") {
@@ -41,7 +42,7 @@ export function evaluationEditorReducer(state: EvaluationEditorState, action: Ev
     return { ...state, detail, verified: true, loading: false, blocked: false,
       ...(reset ? fields(detail) : {}),
       dirty: reset || terminal ? false : state.dirty,
-      conflict: !reset && state.dirty && (assignmentChanged || detail.application.version !== state.detail?.application.version || (detail.review?.version ?? 0) !== state.baseReviewVersion),
+      conflict: !reset && state.dirty && (assignmentChanged || detail.application.version !== state.detail?.application.version || ((detail.role === "administrator" ? detail.myReview : detail.review)?.version ?? 0) !== state.baseReviewVersion),
       pending: action.discard || freshAssignment || terminal ? null : state.pending,
       confirmation: action.discard || freshAssignment || terminal ? null : state.confirmation,
       notice: freshAssignment ? "Your assignment changed. Save a fresh recommendation for this assignment." : action.discard ? "Latest details loaded." : terminal && state.pending ? "This application is now read-only. Latest details loaded." : state.notice,
@@ -65,17 +66,18 @@ export function evaluationEditorReducer(state: EvaluationEditorState, action: Ev
   if (!state.detail || action.receipt.applicationId !== state.detail.application.id) return state;
   const current = state.detail, result = action.receipt;
   let detail = current;
-  if (result.applicationVersion >= current.application.version && result.generation >= (current.assignment?.generation ?? 0)
+  if (result.applicationVersion >= current.application.version && (action.command.action === "save_review" || result.generation >= (current.assignment?.generation ?? 0))
     && (current.assignment?.id !== result.assignmentId || result.reviewVersion >= (current.review?.version ?? 0))) {
     if (action.command.action === "assign" && action.evaluator) {
       const same = current.assignment?.id === result.assignmentId;
       detail = { ...current, application: { ...current.application, status: result.status, version: result.applicationVersion,
         history: current.application.status === "Submitted" && result.status === "Under Review" ? [...current.application.history, { status: "Under Review", createdAt: result.updatedAt }] : current.application.history },
         assignment: same ? current.assignment : { id: result.assignmentId, generation: result.generation, evaluator: action.evaluator, assignedAt: result.updatedAt }, review: same ? current.review : null };
-    } else if (action.command.action === "save_review" && current.assignment?.id === result.assignmentId) {
-      detail = { ...current, review: { version: result.reviewVersion, recommendation: action.command.recommendation, notes: action.command.notes, updatedAt: result.updatedAt } };
+    } else if (action.command.action === "save_review" && (current.myAssignment?.id === result.assignmentId || current.assignment?.id === result.assignmentId)) {
+      const savedReview = { version: result.reviewVersion, recommendation: action.command.recommendation, notes: action.command.notes, updatedAt: result.updatedAt };
+      detail = { ...current, myReview: savedReview, review: current.assignment?.id === result.assignmentId ? savedReview : current.review };
     }
   }
   return { ...state, detail, ...fields(detail), busy: false, pending: null, confirmation: null, dirty: false, conflict: false,
-    notice: action.command.action === "assign" ? "Evaluator assignment confirmed." : "Recommendation saved." };
+    notice: action.command.action === "assign" ? "Evaluator assignment confirmed." : action.command.action === "remove" ? "Evaluator removed." : "Recommendation saved." };
 }

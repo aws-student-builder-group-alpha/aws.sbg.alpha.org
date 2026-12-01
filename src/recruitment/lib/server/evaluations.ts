@@ -61,7 +61,7 @@ export async function changeEvaluation(accountId: string, request: unknown): Pro
   const access = await evaluationSession(accountId);
   if (!access.ok) return access;
   if (!isEvaluationCommand(request)) return { ok: false, code: "VALIDATION", message: "Invalid evaluation request. Check your fields and reload if needed." };
-  if ((request.action === "assign") !== (access.session.membership.role === "administrator")) return { ok: false, code: "DENIED", message: "This operation is unavailable for your staff role." };
+  if (request.action !== "save_review" && access.session.membership.role !== "administrator") return { ok: false, code: "DENIED", message: "This operation is unavailable for your staff role." };
   try {
     const { data, error } = await access.session.client.rpc("manage_evaluation", { p_request: request });
     return !error && isEvaluationReceipt(data) ? { ok: true, data } : evaluationDatabaseError(error?.code);

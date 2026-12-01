@@ -44,17 +44,16 @@ test("review revisions are optimistic, idempotent, bounded, and do not change pu
   const history=await call(admin,"evaluation_history",[app.id,0]);assert.ok(isEvaluationHistory(history));assert.equal(history.items.filter(e=>e.kind==="review").length,2);
   for(const patch of [{notes:"x".repeat(5001)},{recommendation:"Score 100"},{expectedVersion:-1},{extra:"untrusted"}])await assert.rejects(command(first,{...review(receipt,2),...patch}),e=>e.code==="22023");
 });
-test("reassignment requires a reason, preserves prior reviews read-only, and requires a fresh review even on return",async()=>{
-  const {app}=await application(),r=await command(admin,assign(app));const savedRequest=review(r);await command(first,savedRequest);await command(first,review(r,1,"Latest prior notes","Waitlisted"));
-  const active={...app,version:2};await assert.rejects(command(admin,assign(active,second,r.assignmentId)),e=>e.code==="22023");
-  const moved=await command(admin,assign(active,second,r.assignmentId,"Balance workload"));assert.equal(moved.generation,2);assert.equal(moved.reviewVersion,0);
+test("multiple assignments preserve independent reviews and removing an evaluator revokes their access",async()=>{
+  const {app}=await application(),r=await command(admin,assign(app));await command(first,review(r,0,"First review"));
+  const active={...app,version:2};const added=await command(admin,assign(active,second,r.assignmentId));assert.equal(added.generation,2);
+  assert.equal((await call(first,"evaluation_detail",[app.id])).review.notes,"First review");
+  assert.equal((await call(second,"evaluation_detail",[app.id])).review,null);
+  const detail=await call(admin,"evaluation_detail",[app.id]);assert.equal(detail.assignments.length,2);
+  await command(admin,{action:"remove",applicationId:app.id,assignmentId:r.assignmentId,expectedApplicationVersion:2,reason:"Balance workload",mutationId:crypto.randomUUID()});
   await assert.rejects(call(first,"evaluation_detail",[app.id]),e=>e.code==="42501");
-  await assert.rejects(command(first,savedRequest),e=>e.code==="42501");
-  const detail=await call(second,"evaluation_detail",[app.id]);assert.equal(detail.review,null);
-  const history=await call(second,"evaluation_history",[app.id,0]);assert.equal(history.items.length,1);assert.equal(history.items[0].notes,"Latest prior notes");assert.equal(history.items[0].reason,null);
-  const back=await command(admin,assign(active,first,moved.assignmentId,"Return to original evaluator"));assert.equal(back.generation,3);assert.equal((await call(first,"evaluation_detail",[app.id])).review,null);
-  assert.equal((await call(admin,"evaluation_detail",[app.id])).application.history.length,2);
-  const unchanged=await command(admin,assign(active,first,back.assignmentId));assert.equal(unchanged.assignmentId,back.assignmentId);assert.equal(await count("evaluation_assignments",app.id),3);
+  const history=await call(second,"evaluation_history",[app.id,0]);assert.equal(history.items[0].notes,"First review");
+  const back=await command(admin,assign(active,first,added.assignmentId,"Return"));assert.equal(back.generation,3);assert.equal((await call(first,"evaluation_detail",[app.id])).review,null);
 });
 test("staff roles, MFA, active membership and RLS are checked before reads and retries",async()=>{
   const {owner,app}=await application(),request=assign(app),r=await command(admin,request),saved=review(r);await command(first,saved);
@@ -79,13 +78,13 @@ test("withdrawal during review is terminal and clears evaluator access without c
   await assert.rejects(command(admin,assign({...app,version:3},second,r.assignmentId,"Too late")),e=>e.code==="PT409");
   await assert.rejects(runtime.db.query("update applications set data=$1 where id=$2",[{...app.data,resumeUrl:"https://example.test/changed"},app.id]),e=>e.code==="42501");
 });
-test("overlapping assignment and review commands retain one current generation and bounded public history",async()=>{
+test("overlapping assignment and review commands preserve current assignments and bounded public history",async()=>{
   const {app}=await application();const attempts=await Promise.allSettled([command(admin,assign(app)),command(admin,assign(app,second))]);
   assert.equal(attempts.filter(r=>r.status==="fulfilled").length,1);assert.equal(attempts.find(r=>r.status==="rejected").reason.code,"PT409");
   const detail=await call(admin,"evaluation_detail",[app.id]),who=detail.assignment.evaluator.id===first.id?first:second,other=who===first?second:first;
   await Promise.allSettled([command(who,review({applicationId:app.id,assignmentId:detail.assignment.id})),command(admin,assign({...app,version:2},other,detail.assignment.id,"Concurrent reassignment"))]);
   const latest=await call(admin,"evaluation_detail",[app.id]);assert.equal(latest.assignment.generation,2);assert.equal(latest.review,null);assert.equal(latest.application.history.length,2);
-  assert.equal(Number((await runtime.db.query("select count(*)::int n from evaluation_assignments where application_id=$1 and superseded_at is null",[app.id])).rows[0].n),1);
+  assert.equal(Number((await runtime.db.query("select count(*)::int n from evaluation_assignments where application_id=$1 and superseded_at is null",[app.id])).rows[0].n),2);
   // Logical overlap in a single PGlite engine is distinct from hosted multi-connection testing.
 });
 test("list and history use deterministic bounded pages and literal search",async()=>{
