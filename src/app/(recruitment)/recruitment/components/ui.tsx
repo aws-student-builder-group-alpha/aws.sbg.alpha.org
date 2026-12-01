@@ -271,10 +271,11 @@ function HeaderContent({ path, frame, signedIn = false, staff, pendingSession = 
   const opportunities = RECRUITMENT_URL + "/opportunities";
   const isOpportunitiesPage = path === opportunities;
   const isMembershipPage = path === MEMBERSHIP_LINK.href;
-  const showMembershipCta = !isOpportunitiesPage && !isMembershipPage;
+  const isApplicationPage = path === RECRUITMENT_URL + "/application" || path === RECRUITMENT_URL + "/apply";
+  const showMembershipCta = !isOpportunitiesPage && !isMembershipPage && !isApplicationPage;
   const loginHref = RECRUITMENT_URL + "/application";
   const showGuestActions = !staff && !signedIn && !pendingSession;
-  const guestDivider = isOpportunitiesPage && <span className="nav-action-divider nav-guest-login" aria-hidden="true" />;
+  const guestDivider = (isOpportunitiesPage || isApplicationPage) && <span className="nav-action-divider nav-guest-login" aria-hidden="true" />;
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <div className="site-header-space" data-workspace-frame={frame} data-tone={dark ? "dark" : "light"} aria-hidden="true" />
