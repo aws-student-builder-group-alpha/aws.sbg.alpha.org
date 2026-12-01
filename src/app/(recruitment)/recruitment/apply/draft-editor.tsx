@@ -348,7 +348,7 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
               <div className="application-track-status">
                 <div className="application-track-status-inner">
                   <p className="application-track-status-copy" id={errors.eligibility ? "eligibility-error" : undefined} role="status">
-                    {errors.eligibility || "Your academic details do not meet Core Team eligibility."}
+                    {errors.eligibility?.replace("an enrolled first- or second-year undergraduate", "an enrolled undergraduate in their first or second year") || "Your academic details do not meet Core Team eligibility."}
                   </p>
                   <button className="text-button" type="button" disabled={frozen || exiting} onClick={() => setPath("COMMITTEE")}>
                     Switch to Committee and keep my details
@@ -427,7 +427,7 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
                       </Field>}
                       {(app.profile.year === "4" || app.track === "CORE_TEAM" && app.profile.year && (!["1", "2"].includes(app.profile.year) || app.profile.programLevel && app.profile.programLevel !== "undergraduate")) && (
                         <Callout tone="warning" title="Core Team eligibility" role="status" actions={app.track === "CORE_TEAM" ? <button className="text-button" type="button" onClick={() => { setPath("COMMITTEE"); }}>Switch to Committee and keep my details<Icon name="arrow" size={15} /></button> : undefined}>
-                          <p>Core Team is for current first- and second-year undergraduates. Committee welcomes all enrolled university year levels.</p>
+                          <p>Core Team is for current undergraduates in their first or second year. Committee welcomes all enrolled university year levels.</p>
                         </Callout>
                       )}
                     </div>
@@ -443,7 +443,7 @@ function ApplicationWizard({ applicant, initialDraft, initialIntake, requestedOp
                       </Field>
                     </div>
                   </section>
-                  <div>
+                  <div className="process-certification">
                     <label className="checkbox-row">
                       <input id="enrolled" aria-required="true" data-validation-field="enrolled" aria-invalid={!!errors.enrolled} type="checkbox" checked={app.profile.enrolled} onChange={(event) => profile("enrolled", event.target.checked)} aria-describedby={errors.enrolled ? "enrolled-error" : undefined} />
                       <span>I certify that I am currently enrolled at a school, college, or university and will provide my current registration form or official enrollment certificate. <span className="required-mark" aria-hidden="true">*</span></span>
