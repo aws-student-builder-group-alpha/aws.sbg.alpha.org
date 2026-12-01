@@ -206,7 +206,8 @@
 .role-card-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 8px 10px; }
 .role-places { font-size:14px; font-weight:600; color:#7d4900; margin:20px 0; }
 .role-card .role-places { min-width:0; max-width:150px; margin:0; color:#526174; font-size:12px; font-weight:500; line-height:1.5; }
-.role-card-action { display:flex; align-items:center; justify-content:center; flex-shrink:0; gap:7px; padding:10px 12px; border-radius:100px; background:#26313f; color:#fff; font-size:12px; font-weight:600; }
+.role-card-action { display:flex; align-items:center; justify-content:center; flex-shrink:0; gap:7px; padding:10px 12px; border-radius:100px; background:#6b4fa0; color:#fff; font-size:12px; font-weight:600; }
+.role-card:is(:hover,:focus-visible) .role-card-action { background:#593e8a; }
 .role-card-action svg { flex-shrink:0; transition:translate .2s; }
 .roles-page :is(a,button,input,select):focus-visible { outline:3px solid var(--roles-violet); outline-offset:4px; }
 @media (hover:hover) {
