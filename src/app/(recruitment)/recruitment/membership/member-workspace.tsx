@@ -47,8 +47,10 @@ export function MemberWorkspace({accountId,accountEmail,practice=false}:{account
   {practice&&<p className="membership-practice">Sample preview · Not an issued ID</p>}
   {loading?<MembershipWelcome title="Finding your membership" description="Your Alpha identity, all in one place." account={account}><MembershipLoading /></MembershipWelcome>:!member?<MembershipWelcome title={invitations.length?"You’re invited":failed?"Unable to check membership":"No ID linked yet"} description={invitations.length?"Your next chapter starts here.":failed?"We couldn’t verify your membership. Try again shortly.":"Complete your application and the recruitment process. Your Membership ID will appear here once your application is approved."} account={account}>
     {invitations.map(invitation=><article className="membership-invitation" key={invitation.id}><h3>{invitation.full_name}</h3><p>{invitation.position} · Joined {invitation.joined_on}</p><button type="button" className="button button-orange" disabled={busy} onClick={()=>void accept(invitation)}>Accept membership</button></article>)}
-    {!failed&&!invitations.length&&<Link className="button button-orange" href="/recruitment/application?resume=1">Continue application</Link>}
-    <button type="button" className="button button-secondary" disabled={busy} onClick={()=>setRetry(value=>value+1)}>Check again</button>
+    <div className="membership-welcome-actions">
+     {!failed&&!invitations.length&&<Link className="button button-orange" href="/recruitment/application?resume=1">Continue application</Link>}
+     <button type="button" className="button button-secondary" disabled={busy} onClick={()=>setRetry(value=>value+1)}>Check again</button>
+    </div>
     <details className="membership-help"><summary>Invited with another email?</summary><p>Switch to the Google account Alpha invited. Existing members don’t need a recruitment application.</p></details>
    </MembershipWelcome>:<>
    <div className="membership-columns">
