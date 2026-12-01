@@ -1,5 +1,6 @@
 import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { evaluationRuntime } from "./fixtures/evaluation-runtime.mjs";
 import { opportunities } from "../lib/catalog.ts";
 import { isSubmittedApplication } from "../lib/applications.ts";
@@ -71,6 +72,45 @@ test("last-place acceptance, capacity release on amendment and withdrawal, and n
   rt.as(rt.admin);assert.equal((await state(accepted.app.id)).accepted,0);assert.equal((await state(accepted.app.id)).status,"Waitlisted");
   await change(await request(accepted.app.id,"Accepted","amend","Fill released place"));
   rt.as(accepted.owner);await rpc("withdraw_applicant_application",{p_expected_version:5,p_mutation_id:crypto.randomUUID()});rt.as(rt.admin);
+});
+test("publishing acceptance issues one private ID and preserves explicit revocation", async () => {
+  const { app, owner } = await ready();
+  const card = async () => (await rt.db.query("select id,application_id,position,status from public.alpha_members where owner_id=$1", [owner.id])).rows[0];
+  assert.equal(await card(), undefined);
+  const publish = await request(app.id, "Accepted");
+  const result = await change(publish);
+  const issued = await card();
+  assert.match(issued.id, /^ALPHA-\d{4}-[A-F0-9]{12}$/);
+  assert.equal(issued.application_id, app.id);
+  assert.equal(issued.status, "active");
+  assert.deepEqual(await change(publish), result);
+  assert.deepEqual(await card(), issued);
+  await change(await request(app.id, "Waitlisted", "amend", "Correct published outcome"));
+  assert.equal((await card()).status, "revoked");
+  await change(await request(app.id, "Accepted", "amend", "Publish corrected acceptance"));
+  assert.deepEqual(await card(), { ...issued, status: "revoked" });
+  rt.as(owner);
+  const withdrawn = await rpc("withdraw_applicant_application", { p_expected_version: 5, p_mutation_id: crypto.randomUUID() });
+  assert.equal(withdrawn.status, "Withdrawn");
+});
+test("existing published acceptance is backfilled with the current Philippine decision date", async () => {
+  const shared = rt;
+  const historical = await evaluationRuntime(undefined, { throughMigration: "20261201130000_multiple_evaluators.sql" });
+  rt = historical;
+  try {
+    const { app, owner } = await ready();
+    await change(await request(app.id, "Accepted"));
+    await change(await request(app.id, "Waitlisted", "amend", "Correct initial acceptance"));
+    await change(await request(app.id, "Accepted", "amend", "Publish final acceptance"));
+    await rt.db.query("update public.decision_history set created_at=case when application_version=3 then '2026-11-29 16:30+00'::timestamptz else '2026-12-01 16:30+00'::timestamptz end where application_id=$1", [app.id]);
+    assert.equal((await rt.db.query("select id from public.alpha_members where owner_id=$1", [owner.id])).rows.length, 0);
+    await rt.db.exec(await readFile(new URL("../supabase/migrations/20261202100000_membership_on_acceptance.sql", import.meta.url), "utf8"));
+    const { rows } = await rt.db.query("select joined_on::text,application_id from public.alpha_members where owner_id=$1", [owner.id]);
+    assert.deepEqual(rows, [{ joined_on: "2026-12-02", application_id: app.id }]);
+  } finally {
+    rt = shared;
+    await historical.db.close();
+  }
 });
 test("amendments require bounded nonblank reasons, preserve audit basis, and old receipts cannot alter later outcomes", async () => {
   const {app}=await ready();const publish=await request(app.id,"Waitlisted");const receipt=await change(publish);

@@ -94,7 +94,7 @@ try {
   const intakePanel = page.getByRole("region",{name:"Intake",exact:true});
   const staffPanel = page.getByRole("region",{name:"Active staff",exact:true});
   assert.deepEqual(await metrics.allTextContents(),["36","8","4"],"Dashboard uses the verified totals");
-  assert.equal(await intakePanel.locator(".admin-intake-state").textContent(),"Accepting");
+  assert.equal(await intakePanel.locator(".admin-intake-state").textContent(),"Applications can be submitted at any time.");
   assert.equal(await staffPanel.locator(".admin-metric-value").textContent(),"2");
   assert.equal(await page.getByRole("link",{name:"Open applications",exact:true}).getAttribute("href"),"/recruitment/admin/applications");
   assert.equal(await intakePanel.getByRole("link",{name:"View intake"}).getAttribute("href"),"/recruitment/admin/intake");

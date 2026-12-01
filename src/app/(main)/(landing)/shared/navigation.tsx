@@ -57,6 +57,7 @@ export default function Navigation({
 	const mobileMenu = useRef<HTMLDialogElement>(null)
 	const mobileToggle = useRef<HTMLButtonElement>(null)
 	const pageLinks = MAIN_PAGE_LINKS
+	const recruitmentLogin = RECRUITMENT_URL + "/application"
 
 	useEffect(() => {
 		const supabase = getSupabaseBrowserClient()
@@ -315,6 +316,9 @@ export default function Navigation({
 										</NavigationLink>
 									)
 								})}
+								{pathname === "/" && (
+									<a href={recruitmentLogin} className={linkClass(recruitmentLogin)} aria-label="Recruitment login">Login</a>
+								)}
 
 								{isAuthenticated && (
 									<div ref={accountRef} className="relative">
@@ -374,7 +378,10 @@ export default function Navigation({
 							</div>
 						</div>
 
-						<div className="flex justify-end ml-auto xl:hidden">
+						<div className="flex items-center gap-3 justify-end ml-auto xl:hidden">
+							{pathname === "/" && (
+								<a href={recruitmentLogin} className={`inline-flex min-h-11 items-center text-sm font-medium ${textColor} ${hoverColor}`} aria-label="Recruitment login">Login</a>
+							)}
 							<button
 								ref={mobileToggle}
 								type="button"

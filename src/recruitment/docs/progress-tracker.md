@@ -1,3 +1,15 @@
+## Membership card after publication - 2 December 2026
+
+Recovered the original white Membership ID workspace with account-only lookup, the branded preview, the download button and the portrait editor. Added a migration to issue missing IDs when an Accepted decision is published and to backfill current published acceptances without changing existing cards. The isolated decision database suite verified issuance, exact replay, preservation of revoked cards, and backfilling from the latest accepted decision with the Philippine date. The Chromium membership suite passed with synthetic accounts, private lookup, photo consent, save recovery, PNG download, and four viewport widths. Hosted migration and real-account checks remain outstanding.
+
+The hosted migration rehearsal rolled back after identifying one eligible acceptance and preserving both existing cards. No hosted records changed. Publication, real-account sign-in and portrait download still need deployed verification.
+
+Reviewed all six context documents. Updated overview, architecture, UI direction and this tracker. The release documentation pass also updated the user guide and manual QA for automatic issuance and the restored editor. The existing code standards and workflow still apply.
+
+## Homepage hiring login and accepted applicant guidance - 2 December 2026
+
+The homepage header shows Recruitment Login on desktop and mobile. The applicant receipt and continuation banners link to Membership ID after an Accepted decision is published, including when a separate role is still in progress. Reviewed all six context documents and updated UI direction and this tracker. The Opportunities regression tests and focused navigation lint passed. Built homepage checks verified the Recruitment Login link and accepted-banner replacement at 320, 390, 1280, and 1440 pixels using a synthetic application response. Existing authentication and authorization boundaries are unchanged.
+
 ## Draft conflict recovery - 1 December 2026
 
 The 409 screenshot identifies a rejected draft save, but the unavailable browser connection does not reveal the exact conflicting request or its origin. The configured database contained the applicant's saved draft and no submission for its selected role. A synthetic pair of stale editor queues reproduced the revision conflict. Implemented conservative three-way reconciliation of non-overlapping edits, preserving the existing conflict state for overlapping or incompatible changes; same-field edits, role/scenario coupling, account isolation and in-flight typing have regression coverage. The local server serves the recovery code. The recruitment suite passed 221 tests, targeted save/API regressions passed, as did TypeScript and targeted ESLint. Browser and real-credential submission verification remain incomplete. No applicant draft or submission was modified by the investigation.

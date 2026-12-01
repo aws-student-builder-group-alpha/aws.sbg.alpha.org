@@ -84,7 +84,7 @@ The owner explicitly expanded scope beyond the earlier link-only/manual-email re
 
 Reuse the existing two staff roles as **System Admin** (internal administrator) and **Organization Head** (internal evaluator). Admins retain MFA, role assignment/revocation, current recommendation requirements, capacity and decision publication. Heads access only their current assigned applications, review enrollment proof and prepare applicant emails. Applicant status changes create private in-app notifications. Explicitly confirmed interview invitations include an HTTPS Calendly link; acceptance/rejection emails must match the published outcome. The selected sender is awslc.alpha@gmail.com. Sending stays disabled until its private server credentials are configured; a transport acknowledgement is distinct from arrival in an inbox.
 
-System Admins can issue membership to accepted applicants or verified existing members, with a private reason, position and joining date. Members fill their name and upload a portrait, then download an Alpha-branded PNG ID featuring Alphy. Lookup is restricted to the signed-in account's own membership, not a public directory. Staff control position, joining date and revocation. Application outcomes moving away from Accepted revoke linked memberships; reactivation is explicit.
+Publishing an Accepted decision issues a Membership ID if the applicant does not already have one. The card starts with the accepted role and the Philippine date of publication. System Admins can still manage cards and issue them to verified existing members. Members fill their name and upload a portrait, then download an Alpha-branded PNG ID featuring Alphy. Lookup is restricted to the signed-in account's own membership, not a public directory. Staff control position, joining date and revocation. Application outcomes moving away from Accepted revoke linked memberships; reactivation is explicit.
 
 The navigation uses About, Events, Team, Connect and Skillbuilders. Applicants see Apply now while anonymous, then My application and Sign out after authentication. Staff retain role-specific tools. Membership is reached from My application. Preserve the homepage event camera and all other site sections. Existing free plans remain; there is no paid provider, billing activation or automatic upgrade. Storage and sending have bounded limits; operational capacity remains unverified.
 
@@ -217,7 +217,7 @@ Application flow refinements: the reference section explains each current status
 
 ## Membership showcase - 14 November 2026
 
-Membership workspace presentation now uses a compact Alpha card showcase for issued IDs and an Alphy-led empty/invitation/sign-in state. The downloaded card artwork, membership issuance, ownership and consent rules remain unchanged.
+The Membership ID page shows issued IDs in a white workspace with account-only lookup, the branded card preview and the portrait form. Sign-in, invitation and missing-ID states keep the Alphy-led entry screen.
 
 ## Recruitment document intro - 14 November 2026
 

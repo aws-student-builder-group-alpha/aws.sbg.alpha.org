@@ -3,8 +3,8 @@ import { createExportRoute, createIntakeRoute, createDecisionRoute, createEvalua
 import { validSubmission } from "./submission.mjs";
 
 /** Real server/HTTP/SQL, isolated data and a substituted verified-session boundary. */
-export async function evaluationRuntime(origin="https://evaluations.example.test") {
-  const base=await applicationRuntime(origin);await base.open();
+export async function evaluationRuntime(origin="https://evaluations.example.test", options) {
+  const base=await applicationRuntime(origin, options);await base.open();
   let aal="aal2", availability="auto";
   const admin=await base.addIdentity(), first=await base.addIdentity(), second=await base.addIdentity();
   for(const [person,role] of [[admin,"administrator"],[first,"evaluator"],[second,"evaluator"]])await base.db.query("insert into staff_memberships(user_id,role,status) values($1,$2,'active')",[person.id,role]);

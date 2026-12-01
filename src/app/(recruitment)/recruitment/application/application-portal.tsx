@@ -2,6 +2,7 @@
 import { NotificationInbox } from '@/app/(recruitment)/recruitment/components/notification-inbox';
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { acceptanceMessage, membershipAction, membershipPath } from "@/recruitment/lib/acceptance";
 import { useRouter } from "next/navigation";
 import { ApplicationSidebar } from "./application-sidebar";
 import type { Draft } from "@/recruitment/lib/drafts";
@@ -61,7 +62,7 @@ export function ApplicationPortal({ accountId, initialApplication, applications 
   const guidance = {
     Submitted: "Submitted successfully. Check here for updates.",
     "Under Review": "Your application is being reviewed.",
-    Accepted: "Accepted. Watch for direct communication from Alpha.",
+    Accepted: acceptanceMessage,
     Waitlisted: "You are on the waitlist; no place has been offered.",
     "Not Selected": "You were not selected this cycle.",
     Withdrawn: "Withdrawn. You can still apply for other roles.",
@@ -76,7 +77,7 @@ export function ApplicationPortal({ accountId, initialApplication, applications 
             <h2>{opportunityLabel(getOpportunity(application.data.opportunityId))}</h2>
             <StatusBadge status={application.status} />
           </div>
-          <p className="receipt-guidance" role="status">{guidance}</p>
+          <p className="receipt-guidance" role="status">{guidance}{application.status === "Accepted" && <> <Link className="text-button" href={membershipPath}>{membershipAction}</Link></>}</p>
           <dl className="submission-status-metadata">
             <div>
               <dt><Icon name="file" size={16} /> Application reference</dt>

@@ -435,10 +435,14 @@ try {
   assert.equal(await page.locator('.apply-account strong').textContent(),runtime.identity.email);
   const preparationWidth=await page.locator('.apply-entry-card').evaluate(node=>node.getBoundingClientRect().width);
   assert.ok(preparationWidth>=700&&preparationWidth<=860,'Preparation shares the centered editor card width');
-  assert.equal(await page.getByText('1–30 November 2026',{exact:true}).isVisible(),false,'Dates remain in the collapsed details');
-  await page.getByText('Application details',{exact:true}).focus();await page.keyboard.press('Enter');
-  assert.equal(await page.getByText('1–30 November 2026',{exact:true}).isVisible(),true,'Native details opens by keyboard');
-  await page.keyboard.press('Enter');
+  const applicationDetails = page.locator('.apply-details');
+  const requirements = applicationDetails.getByText('Have your university, program, year level and enrollment details ready.', { exact: true });
+  assert.equal(await requirements.isVisible(), false, 'Preparation requirements stay collapsed before activation');
+  const applicationSummary = applicationDetails.locator('summary');
+  await applicationSummary.press('Enter');
+  await requirements.waitFor({ state: 'visible' });
+  await applicationSummary.press('Enter');
+  await requirements.waitFor({ state: 'hidden' });
   await page.evaluate(props=>window.mount('editor',props),{applicant:{...runtime.identity,email:'student.with.a.long.university.identity.for.responsive.testing@example.university.test'},initialDraft:null,intake:(await runtime.rpc('get_application_state')).intake});
   assert.equal(await page.locator('.apply-requested').count(),0,'No opportunity notice appears without a requested choice');
   await page.setViewportSize({width:320,height:812});await page.evaluate(()=>document.documentElement.style.fontSize='32px');
@@ -1136,7 +1140,7 @@ try {
   }
   const chapterLinks=['Home','Events','Opportunities','Team','Connect','Skill Builders'];
   for(const [props,expected] of [
-    [{},['Become a Member','Membership ID','Login']],
+    [{},['Membership ID','Login']],
     [{signedIn:true},['My application']],
     [{signedIn:true,member:true},[]],
     [{signedIn:true,staff:{role:'administrator',status:'active',needsMfa:false}},['Applications','Intake','Staff management']],
@@ -1145,10 +1149,11 @@ try {
     [{signedIn:true,staff:{role:'evaluator',status:'suspended',needsMfa:false}},['Staff sign-in']],
     [{signedIn:true,staff:{role:'administrator',status:'revoked',needsMfa:false}},['Staff sign-in']],
   ]){
-    for(const route of ['/recruitment','/recruitment/privacy','/recruitment/apply','/recruitment/application','/recruitment/staff','/recruitment/admin','/recruitment/admin/applications','/recruitment/admin/intake','/recruitment/reviewer','/recruitment/404']){
+    for(const route of ['/recruitment','/recruitment/privacy','/recruitment/apply','/recruitment/application','/recruitment/opportunities','/recruitment/membership','/recruitment/staff','/recruitment/admin','/recruitment/admin/applications','/recruitment/admin/intake','/recruitment/reviewer','/recruitment/404']){
       await page.evaluate(({route,props})=>window.mountShell(route,props),{route,props});
       if(route.startsWith('/recruitment/admin')){assert.equal(await page.locator('.site-header,.site-header-space').count(),0);continue;}
-      const primaryLinks = props.signedIn ? ['Membership ID', ...expected] : expected;
+      const hideMembershipCta = ['apply','application','opportunities','membership'].some(page => route === '/recruitment/' + page);
+      const primaryLinks = props.signedIn ? ['Membership ID', ...expected] : hideMembershipCta ? expected : ['Become a Member', ...expected];
       assert.deepEqual(await page.locator('.main-nav a').allTextContents(),[...chapterLinks,...primaryLinks],'Chapter navigation plus preserved role tools on '+route);
       for(const [label,href] of [['Home','/'],['Events','/#events'],['Opportunities','/recruitment/opportunities'],['Team','/#members'],['Connect','/#contact'],['Skill Builders','/skillbuilder'],['Membership ID','/recruitment/membership']]) assert.equal(await page.locator('.main-nav').getByRole('link',{name:label,exact:true}).getAttribute('href'),href);
         if (!props.signedIn) assert.equal(await page.locator('.main-nav').getByRole('link',{name:'Login',exact:true}).getAttribute('href'),'/recruitment/application');
@@ -1242,6 +1247,12 @@ try {
   await page.waitForFunction(()=>document.querySelector('.site-header').dataset.hidden==='false');
   await page.emulateMedia({reducedMotion:'reduce'});
   passed.push('shared-header routes use the white navbar surface; scroll hides/reveals with focus and reduced-motion guards');
+
+  await page.evaluate(applicant=>window.mountHome({kind:'applicant',applicant,hasDraft:true,submitted:true,accepted:true}),runtime.identity);
+  const acceptedBanner=page.getByRole('link',{name:'Congratulations! You’ve been accepted. View your Membership ID',exact:true});
+  assert.equal(await acceptedBanner.getAttribute('href'),'/recruitment/membership');
+  assert.equal(await page.getByRole('link',{name:'Continue Application',exact:true}).count(),0);
+  passed.push('an accepted applicant with a separate in-progress draft is directed to Membership ID');
 
   await page.evaluate(()=>window.mountHome());
   const directory=page.locator(".roles-sections");

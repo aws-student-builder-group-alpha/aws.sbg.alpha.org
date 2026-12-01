@@ -7,6 +7,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as catalog from "../lib/catalog.ts";
 import * as availability from "../lib/opportunity-availability.ts";
+import * as acceptance from "../lib/acceptance.ts";
 
 const require = createRequire(import.meta.url);
 const { transformSync } = require("next/dist/build/swc");
@@ -27,6 +28,7 @@ const modules = {
   },
   "next/navigation": { useRouter: () => ({}), useSearchParams: () => new URLSearchParams(search) },
   "@/recruitment/lib/catalog": catalog,
+  "@/recruitment/lib/acceptance": acceptance,
   "@/recruitment/lib/opportunity-availability": availability,
   "@/app/(main)/(landing)/hero/pixel-wolf": { __esModule: true, default: () => null },
   "@/app/(recruitment)/recruitment/components/ui": {
@@ -59,6 +61,16 @@ test("continuation appears only for an existing applicant draft or submission", 
     assert.equal(html.includes("Continue Application"), hasDraft || submitted);
     if (hasDraft || submitted) assert.match(html, /href="\/recruitment\/application\?resume=1"/);
   }
+});
+
+test("a published acceptance takes priority over another submission or draft", () => {
+  assert.equal(acceptance.hasPublishedAcceptance([{ status: "Under Review" }, { status: "Accepted" }]), true);
+  assert.equal(acceptance.hasPublishedAcceptance([{ status: "Under Review" }, { status: "Waitlisted" }]), false);
+  const html = renderToStaticMarkup(React.createElement(OpportunityDirectory, {
+    entry: { kind: "applicant", applicant: {}, accepted: true, hasDraft: true, submitted: true },
+  }));
+  assert.match(html, /href="\/recruitment\/membership"><span>Congratulations! You’ve been accepted\. View your Membership ID/);
+  assert.doesNotMatch(html, /Continue Application/);
 });
 
 test("vacancy sorting uses remaining places, preserves ties and leaves catalog input intact", () => {
