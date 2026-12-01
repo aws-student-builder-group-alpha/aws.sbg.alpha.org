@@ -56,7 +56,7 @@ export function OpportunityDirectory({ entry }: { entry: Entry }) {
       <div className="roles-results">
         <h1 className="sr-only">Opportunities</h1>
         <div className="roles-tools">
-          <form role="search" onSubmit={event => {
+          <form id="roles-search-form" role="search" onSubmit={event => {
             event.preventDefault();
             const value = new FormData(event.currentTarget).get("q");
             change("q", typeof value === "string" ? value : "");
@@ -66,9 +66,13 @@ export function OpportunityDirectory({ entry }: { entry: Entry }) {
                 <Icon name="search" size={18} />
                 <input key={query} id="role-search" name="q" type="search" aria-label="Search roles" defaultValue={query} maxLength={120} placeholder="Search roles, department, or specialization" />
               </div>
-              <button className="button button-orange" type="submit">Search</button>
             </div>
           </form>
+        </div>
+        <div className="roles-results-bar">
+          <div className="roles-tabs" role="group" aria-label="Filter opportunities">{(["ALL", "CORE_TEAM", "COMMITTEE"] as const).map(value => <button key={value} type="button" aria-pressed={filter === value} onClick={() => change("track", value === "ALL" ? "" : value)}>{value === "ALL" ? "All roles" : trackLabel(value)}<Icon name="arrow" size={14} /></button>)}</div>
+          {(filter !== "ALL" || query || sort !== "any") && <button className="roles-reset" type="button" onClick={() => router.replace("/recruitment/opportunities")}>Reset</button>}
+          <button className="button button-orange roles-search-submit" type="submit" form="roles-search-form">Search</button>
           <div className="roles-sort">
             <label htmlFor="role-sort">Sort by vacancies</label>
             <div className="roles-sort-field">
@@ -79,10 +83,6 @@ export function OpportunityDirectory({ entry }: { entry: Entry }) {
               <span className="roles-sort-chevron" aria-hidden="true"><Icon name="chevron" size={15} /></span>
             </div>
           </div>
-        </div>
-        <div className="roles-results-bar">
-          <div className="roles-tabs" role="group" aria-label="Filter opportunities">{(["ALL", "CORE_TEAM", "COMMITTEE"] as const).map(value => <button key={value} type="button" aria-pressed={filter === value} onClick={() => change("track", value === "ALL" ? "" : value)}>{value === "ALL" ? "All roles" : trackLabel(value)}<Icon name="arrow" size={14} /></button>)}</div>
-          {(filter !== "ALL" || query || sort !== "any") && <button className="roles-reset" type="button" onClick={() => router.replace("/recruitment/opportunities")}>Reset</button>}
         </div>
         <div className="roles-sections" id="available-roles">{(["CORE_TEAM", "COMMITTEE"] as const).map(track => {
           const roles = visible.filter(role => role.track === track);
