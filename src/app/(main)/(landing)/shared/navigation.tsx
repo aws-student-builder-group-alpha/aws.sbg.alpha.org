@@ -298,6 +298,7 @@ export default function Navigation({
 										key={link.href}
 										href={link.href}
 										className={linkClass(link.href)}
+										aria-current={pathname === link.href ? "page" : undefined}
 									>
 										{link.label}
 									</a>
@@ -309,7 +310,7 @@ export default function Navigation({
 								{pageLinks.map((link) => {
 									const NavigationLink = link.href === RECRUITMENT_URL + "/opportunities" ? "a" : Link
 									return (
-									<NavigationLink key={link.href} href={link.href} className={linkClass(link.href)}>
+									<NavigationLink key={link.href} href={link.href} className={linkClass(link.href)} aria-current={pathname === link.href ? "page" : undefined}>
 										{link.href === RECRUITMENT_URL + "/opportunities" ? "Become a Member Now!" : link.label}
 										</NavigationLink>
 									)

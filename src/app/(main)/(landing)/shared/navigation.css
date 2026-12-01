@@ -33,6 +33,12 @@
 .alpha-navigation-links{position:static;transform:none;margin-left:18px;gap:12px}
 .alpha-navigation-links .link-underline{font-size:12px}
 .alpha-navigation-actions>.link-underline,.alpha-navigation-name{font-size:15px}
+@media(min-width:1280px){
+  .alpha-navigation-links,.alpha-navigation-actions{align-self:stretch}
+  .alpha-navigation-links>.link-underline,.alpha-navigation-actions>.link-underline{display:flex;align-items:center;align-self:stretch}
+  .alpha-navigation-links>.link-underline::after,.alpha-navigation-actions>.link-underline::after{bottom:0}
+  .alpha-navigation-links>.link-underline[aria-current="page"]::after,.alpha-navigation-actions>.link-underline[aria-current="page"]::after{transform:scaleX(1)}
+}
 .alpha-navigation-name{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;align-items:center;max-width:calc(100% - 120px);line-height:1.25;font-weight:550;letter-spacing:-.025em;white-space:nowrap;pointer-events:none}
 .alpha-navigation-organization{display:flex;align-items:baseline;gap:5px}
 .alpha-navigation-aws{display:block;flex-shrink:0;height:1cap;aspect-ratio:477.88/149;overflow:visible}

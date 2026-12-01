@@ -297,7 +297,7 @@ function HeaderContent({ path, frame, signedIn = false, staff, pendingSession = 
             {!menuOpen && showMembershipCta && showGuestActions && <Link className="nav-apply" href={opportunities}>Become a Member</Link>}
             <Link href={MEMBERSHIP_LINK.href} aria-current={isMembershipPage ? "page" : undefined}>Membership ID</Link>
             {signedIn && <span className="nav-action-divider" aria-hidden="true" />}
-            {!menuOpen && showGuestActions && <>{guestDivider}<Link href={loginHref}>Login</Link></>}
+            {!menuOpen && showGuestActions && <>{guestDivider}<Link href={loginHref} aria-current={isApplicationPage ? "page" : undefined}>Login</Link></>}
             {signedIn && (
               <div ref={accountRef} className="account-navigation" data-open={accountOpen}>
                 <button ref={accountButton} type="button" className="account-trigger" aria-expanded={accountOpen} aria-controls={accountId} onClick={() => setAccountOpen(!accountOpen)}>
@@ -321,7 +321,7 @@ function HeaderContent({ path, frame, signedIn = false, staff, pendingSession = 
       {links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
       <Link href={MEMBERSHIP_LINK.href} aria-current={isMembershipPage ? "page" : undefined}>Membership ID</Link>
       {signedIn && <span className="nav-action-divider" aria-hidden="true" />}
-      {!signedIn && <>{guestDivider}<Link className="nav-guest-login" href={loginHref}>Login</Link></>}
+      {!signedIn && <>{guestDivider}<Link className="nav-guest-login" href={loginHref} aria-current={isApplicationPage ? "page" : undefined}>Login</Link></>}
     </nav></noscript>
   </>;
 }
